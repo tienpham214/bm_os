@@ -161,3 +161,266 @@ def restic_restore(m,snapshot,destination):
     # Failed restore remains staged for inspection; never writes to a live site.
     result=out([exe("restic"),"restore",snapshot,"--target",str(dest)],timeout=7200)
     m.event("restic-restore-stage",snapshot); return result
+
+# --- One-step site and WordPress provisioning ---------------------------------
+import grp
+
+def _site_slug(d):
+    s=re.sub(r"[^a-z0-9]","",d.split(".")[0].lower())
+    if not s:s="site"
+    if not s[0].isalpha():s="wp"+s
+    return s[:18]
+
+def _account(m,d,owner=None):
+    if owner:
+        try:u=pwd.getpwnam(owner)
+        except KeyError:raise BMError("Tài khoản Linux không tồn tại: "+owner)
+        if u.pw_uid<1000:raise BMError("Tài khoản Linux phải có UID >= 1000.")
+        return u
+    base=_site_slug(d); cand=base; i=1
+    with m.connect() as c:used={r["path"] for r in c.execute("SELECT path FROM sites")}
+    while True:
+        try:
+            u=pwd.getpwnam(cand)
+            if u.pw_uid>=1000 and str(Path(u.pw_dir)/"public_html") not in used:return u
+        except KeyError:break
+        i+=1; cand=(base+str(i))[:32]
+    home="/home/"+cand
+    run([exe("useradd","/usr/sbin/useradd"),"-m","-s","/sbin/nologin","-d",home,cand])
+    u=pwd.getpwnam(cand)
+    if u.pw_uid<1000:raise BMError("UID tài khoản mới không hợp lệ.")
+    return u
+
+def _prepare_docroot(m,d,u,path=None):
+    if path:
+        p=Path(path)
+        if not p.is_absolute() or p.resolve()!=p.absolute():raise BMError("Docroot phải tuyệt đối, không qua symlink.")
+    else:
+        p=Path(u.pw_dir)/"public_html"
+        allowed=any(p.is_relative_to(Path(x)) and p!=Path(x) for x in ("/home","/var/www","/srv/www","/usr/local/lsws"))
+        if not allowed:p=Path("/var/www")/d/"public_html"
+    p.mkdir(parents=True,exist_ok=True,mode=0o755)
+    if p.resolve()!=p.absolute() or not p.is_dir():raise BMError("Docroot không hợp lệ.")
+    os.chown(p,u.pw_uid,u.pw_gid);os.chmod(p,0o755)
+    parent=p.parent
+    if str(parent).startswith("/var/www/"):
+        os.chown(parent,u.pw_uid,u.pw_gid)
+    return p
+
+def _ensure_registered(m,d,u,docroot):
+    with m.connect() as c:row=c.execute("SELECT * FROM sites WHERE domain=?",(d,)).fetchone()
+    if row:
+        if Path(row["path"])!=docroot or row["owner"]!=u.pw_name:
+            raise BMError("Domain đã đăng ký với docroot/owner khác.")
+        return dict(row)
+    m.register(d,docroot,u.pw_name);return m.site(d)
+
+def _db_name(d):
+    base=re.sub(r"[^a-z0-9]+","_",d.split(".")[0].lower()).strip("_") or "site"
+    suffix=hashlib.sha256(d.encode()).hexdigest()[:4]
+    return "wp_"+base[:24]+"_"+suffix
+
+def _read_wp_config(path):
+    text=Path(path).read_text(errors="replace")
+    def get(k):
+        m=re.search(r"define\(\s*['\"]"+k+r"['\"]\s*,\s*['\"]([^'\"]*)['\"]\s*\)",text)
+        return m.group(1) if m else None
+    return get("DB_NAME"),get("DB_USER"),get("DB_PASSWORD")
+
+def create_wp_db(m,d,defaults="/root/bm-db.cnf"):
+    if os.geteuid()!=0:raise BMError("Tạo database yêu cầu root.")
+    n=name(_db_name(d));pw=secrets.token_urlsafe(24)
+    sql=(f"CREATE DATABASE IF NOT EXISTS `{n}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;\n"
+         f"CREATE USER IF NOT EXISTS '{n}'@'localhost' IDENTIFIED BY '{pw}';\n"
+         f"ALTER USER '{n}'@'localhost' IDENTIFIED BY '{pw}';\n"
+         f"GRANT ALL PRIVILEGES ON `{n}`.* TO '{n}'@'localhost';\nFLUSH PRIVILEGES;\n")
+    db_cmd(defaults,[],input=sql.encode())
+    m.event("db-create",n)
+    return {"database":n,"user":n,"password":pw,"host":"localhost"}
+
+def _listener_add_map(lines,d):
+    blocks=[]
+    for i,l in enumerate(lines):
+        m=re.match(r"^\s*listener\s+(\S+)\s*\{",l,re.I)
+        if m:
+            depth=0;end=None
+            for j in range(i,len(lines)):
+                depth+=lines[j].count("{")-lines[j].count("}")
+                if depth<=0:end=j;break
+            if end is not None:blocks.append((m.group(1),i,end))
+    if not blocks:raise BMError("Không tìm thấy listener HTTP trong OLS config.")
+    chosen=None
+    for name,i,end in blocks:
+        if name.lower()=="default":chosen=(name,i,end);break
+    if not chosen:
+        for name,i,end in blocks:
+            body="".join(lines[i:end+1])
+            if re.search(r"^\s*secure\s+0\b",body,re.I|re.M):chosen=(name,i,end);break
+    if not chosen:raise BMError("Không tìm thấy listener HTTP không SSL trong OLS config.")
+    name,i,end=chosen
+    for l in lines[i:end+1]:
+        m=re.match(r"^\s*map\s+\S+\s+(.+?)\s*$",l,re.I)
+        if m and d in [x.strip().lower() for x in re.split(r"[,\s]+",m.group(1))]:
+            return lines
+    if not lines[end].endswith("\n"):lines[end]+="\n"
+    lines.insert(end,f"    map                      {d} {d}\n")
+    return lines
+
+def create_vhost(m,d):
+    d=domain(d)
+    if os.geteuid()!=0:raise BMError("Tạo vhost yêu cầu root.")
+    s=m.site(d);u=pwd.getpwnam(s["owner"]);gname=grp.getgrgid(u.pw_gid).gr_name
+    root=Path("/usr/local/lsws");conf=root/"conf/httpd_config.conf"
+    if not conf.is_file():raise BMError("Chưa có OpenLiteSpeed config /usr/local/lsws/conf/httpd_config.conf.")
+    if not (root/"lsphp83/bin/lsphp").is_file():raise BMError("Chưa có lsphp83 tại /usr/local/lsws/lsphp83/bin/lsphp.")
+    vhdir=root/"conf/vhosts"/d;vhconf=vhdir/"vhconf.conf"
+    old=conf.read_text()
+    marker="# Managed by BM-OLS"
+    exists=re.search(r"(?mi)^\s*virtualHost\s+"+re.escape(d)+r"\s*\{",old)
+    if exists:
+        if vhconf.is_file() and marker in vhconf.read_text(errors="replace"):
+            return vhconf
+        raise BMError("Vhost "+d+" đã tồn tại trong OLS; không ghi đè.")
+    docroot=str(Path(s["path"]));vhroot=str(Path(s["path"]).parent)
+    (root/"extapp-sock").mkdir(exist_ok=True);os.chmod(root/"extapp-sock",0o755)
+    logs=Path("/var/log/bm-ols")/d
+    logs.mkdir(parents=True,exist_ok=True);os.chmod(logs.parent,0o755)
+    os.chown(logs,u.pw_uid,u.pw_gid);os.chmod(logs,0o750)
+    created_dir=not vhdir.exists();vhdir.mkdir(parents=True,exist_ok=True);os.chmod(vhdir,0o755)
+    old_vhconf=vhconf.read_bytes() if vhconf.is_file() else None
+    vh_text=f"""{marker}
+docRoot                   {docroot}
+vhDomain                  {d}
+vhAliases                 www.{d}
+enableGzip                1
+index {{
+  useServer               0
+  indexFiles              index.php, index.html
+  autoIndex               0
+}}
+errorlog {logs}/error.log {{
+  useServer               0
+  logLevel                ERROR
+  rollingSize             10M
+}}
+accesslog {logs}/access.log {{
+  useServer               0
+  rollingSize             10M
+  keepDays                10
+  compressArchive         1
+}}
+rewrite {{
+  enable                  1
+  autoLoadHtaccess        1
+}}
+extProcessor lsphp83 {{
+  type                    lsapi
+  address                 uds:/usr/local/lsws/extapp-sock/{d}-lsphp83.sock
+  maxConns                10
+  env                     PHP_LSAPI_CHILDREN=10
+  env                     LSAPI_AVOID_FORK=200M
+  initTimeout             60
+  retryTimeout            0
+  persistConn             1
+  respBuffer              0
+  autoStart               1
+  path                    /usr/local/lsws/lsphp83/bin/lsphp
+  backlog                 100
+  instances               1
+  runOnStartUp            1
+  extUser                 {u.pw_name}
+  extGroup                {gname}
+  memSoftLimit            2047M
+  memHardLimit            2047M
+  procSoftLimit           1400
+  procHardLimit           1500
+}}
+scriptHandler {{
+  add                     lsapi:lsphp83 php
+}}
+"""
+    atomic(vhconf,vh_text.encode(),0o644)
+    block=f"""virtualHost {d} {{
+    vhRoot                  {vhroot}
+    configFile              conf/vhosts/{d}/vhconf.conf
+    allowSymbolLink         1
+    enableScript            1
+    restrained              1
+    setUIDMode              0
+    user                    {u.pw_name}
+    group                   {gname}
+}}
+"""
+    lines=old.splitlines(keepends=True);idx=None
+    for i,l in enumerate(lines):
+        if re.match(r"^\s*(listener|vhTemplate|module)\s+",l,re.I):idx=i;break
+    if idx is None:
+        if lines and not lines[-1].endswith("\n"):lines[-1]+="\n"
+        lines.append("\n"+block+"\n")
+    else:lines.insert(idx,block+"\n")
+    lines=_listener_add_map(lines,d)
+    backup=m.root/"drafts"/("httpd_config.conf."+secrets.token_hex(4)+".bak")
+    atomic(backup,old.encode(),0o600)
+    new="".join(lines)
+    atomic(conf,new.encode(),0o644)
+    res=run([str(root/"bin/openlitespeed"),"-t"],check=False,timeout=60)
+    txt=(res.stdout+res.stderr).decode("utf-8","replace")
+    if res.returncode not in (0,1) or "[ERROR]" in txt:
+        atomic(conf,old.encode(),0o644)
+        if old_vhconf is not None:atomic(vhconf,old_vhconf,0o644)
+        else:
+            vhconf.unlink(missing_ok=True)
+            if created_dir:
+                try:vhdir.rmdir()
+                except OSError:pass
+        raise BMError("Cấu hình OLS không hợp lệ; đã hoàn tác. "+txt[-700:])
+    r=run([str(root/"bin/lswsctrl"),"reload"],check=False,timeout=60)
+    if r.returncode:run(["systemctl","restart","lsws"],check=False,timeout=90)
+    for _ in range(10):
+        if out(["systemctl","is-active","lsws"],check=False).strip()=="active":break
+        time.sleep(1)
+    else:raise BMError("lsws không active sau khi cập nhật vhost. Xem: journalctl -u lsws -n 50")
+    m.event("vhost-create",d)
+    return vhconf
+
+def wp_site_create(m,d,*,title=None,email=None,admin_user="admin",admin_password=None,owner=None,locale="vi",defaults="/root/bm-db.cnf"):
+    if os.geteuid()!=0:raise BMError("Tạo website WordPress yêu cầu root.")
+    d=domain(d)
+    title=(title or d).strip()
+    if not title:raise BMError("Tiêu đề không được trống.")
+    if not email or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",email):raise BMError("Email admin không hợp lệ.")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{3,40}",admin_user):raise BMError("Username admin không hợp lệ (3-40 ký tự).")
+    if admin_password is not None and (len(admin_password)<12 or "\n" in admin_password):
+        raise BMError("Mật khẩu admin quá ngắn (>=12 ký tự).")
+    if not admin_password:admin_password=secrets.token_urlsafe(15)
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+",locale):locale="vi"
+    u=_account(m,d,owner)
+    docroot=_prepare_docroot(m,d,u,None)
+    if (docroot/"wp-includes").exists() and not (docroot/"wp-config.php").exists():
+        raise BMError("Docroot có mã WordPress nhưng thiếu wp-config.php; kiểm tra thủ công.")
+    if any(docroot.iterdir()) and not (docroot/"wp-includes").is_dir():
+        raise BMError("Docroot không trống và không phải WordPress; chọn domain khác hoặc dọn thư mục.")
+    _ensure_registered(m,d,u,docroot)
+    cfg=docroot/"wp-config.php"
+    if cfg.is_file():
+        dbn,dbu,dbp=_read_wp_config(cfg)
+        if not (dbn and dbu and dbp):raise BMError("Không đọc được DB trong wp-config.php hiện có.")
+        db={"database":dbn,"user":dbu,"password":dbp,"host":"localhost"}
+    else:
+        db=create_wp_db(m,d,defaults)
+    if not (docroot/"wp-includes").is_dir():
+        m.wp(d,["core","download","--locale="+locale],timeout=1800)
+    if not cfg.is_file():
+        m.wp(d,["config","create","--dbname="+db["database"],"--dbuser="+db["user"],"--dbpass="+db["password"],"--dbhost=localhost","--dbprefix=wp_","--locale="+locale])
+        m.wp(d,["config","shuffle-salts"])
+    installed=False
+    try:
+        m.wp(d,["core","is-installed"]);installed=True
+    except BMError:installed=False
+    if not installed:
+        m.wp(d,["core","install","--url=http://"+d,"--title="+title,"--admin_user="+admin_user,"--admin_password="+admin_password,"--admin_email="+email,"--skip-email"],timeout=1800)
+        try:m.wp(d,["rewrite","structure","/%postname%/","--hard"])
+        except BMError:pass
+    vh=create_vhost(m,d)
+    m.event("wp-site-create",d)
+    return {"domain":d,"url":"http://"+d,"docroot":str(docroot),"linux_user":u.pw_name,"database":db["database"],"db_user":db["user"],"db_password":db["password"],"admin_user":admin_user,"admin_password":admin_password if not installed else "(giữ mật khẩu đã đặt trước đó)","vhost_config":str(vh),"next":"Trỏ DNS về IP server và mở TCP 80 nếu firewall ngoài chặn. Đăng nhập http://"+d+"/wp-admin"}

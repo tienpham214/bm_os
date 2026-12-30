@@ -1,5 +1,5 @@
 # BM-OLS Manager Pro V2.0 · Independent Edition
-**2.0.0-rc.1 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
+**2.0.0-rc.2 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
 
 BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật bên ngoài. Mã do TienPV viết lại; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
 
@@ -9,7 +9,7 @@ BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScri
 - Không dùng Docker; SSH CLI khởi chạy khi cần. Web panel tùy chọn, chỉ đọc, một worker, localhost. Chưa benchmark RAM trên VPS.
 - Không chạy song song installer khác. Nếu đã từng chạy installer dở dang, DB root có thể không còn quyền. Không reset DB hoặc xóa user. Cần quyền đăng nhập MariaDB hợp lệ từ admin hiện tại.
 - Các tác vụ cần root manager, nhưng WP-CLI và dump/tar website chạy dưới UID của chủ website, không dùng --allow-root. Chỉ user Linux UID >=1000.
-- **Tạo website tự động hoàn chỉnh, vhost listener, HTTPS binding, DB user/grant, import live, phân quyền user, lịch tự động, firewall, monitoring realtime chưa có.**
+- **Đã có tạo website WordPress một bước: Linux user, docroot, database + DB user, WP-CLI download/config/install, vhost OLS + listener HTTP, reload OLS. HTTPS binding, import live, lịch tự động, firewall, monitoring realtime chưa có.**
 
 ## 2. Cài nhanh (một lệnh)
 ```bash
@@ -30,7 +30,7 @@ Hoặc chỉ cài stack:
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/stack-install.sh) --yes
 ```
-Script dùng repo LiteSpeed, MariaDB, EPEL và Remi-safe (thư viện PHP), không dùng mã WPTangToc. Nó cài OpenLiteSpeed 1.9.6, lsphp83 kèm extension WordPress, MariaDB 10.11 và WP-CLI. Script cũng tạo `/root/bm-db.cnf` mode 600 cho admin DB local, rồi bật `lsws` và `mariadb`. Script không đổi firewall, SSH, kernel, website hoặc vhost OLS hiện có. Chưa kiểm thử trên AlmaLinux 9 thật.
+Script dùng repo LiteSpeed, MariaDB, EPEL và Remi-safe (thư viện PHP), không dùng mã WPTangToc. Nó cài OpenLiteSpeed 1.9.6, lsphp83 kèm extension WordPress, MariaDB 10.11, WP-CLI và Rich cho menu. Script cũng tạo `/root/bm-db.cnf` mode 600 cho admin DB local, rồi bật `lsws` và `mariadb`. Script bỏ qua cảnh báo cấu hình OLS mức WARN và chỉ dừng khi có lỗi ERROR. Script không đổi firewall, SSH, kernel, website hoặc vhost OLS hiện có. Sau khi xong, nếu chạy trong SSH tương tác, script mở luôn menu `bm-ols menu`.
 
 ## 3. Quản lý website
 Kiểm tra docroot/owner thật trong OLS (không giả định /home/domain/html):
@@ -51,7 +51,14 @@ sudo bm-ols wp example.com db-update --yes
 sudo bm-ols wp-search example.com old.example new.example
 # Khi đã kiểm tra dry-run và backup, thêm --apply nếu thực sự muốn sửa.
 ```
-WordPress mới: tự tạo account Linux và docroot đúng owner, DB riêng và wp-config.php (mode phù hợp); đăng ký, `wp DOMAIN download --yes` vào thư mục trống, `wp-install DOMAIN EMAIL USER "Tên website" --yes` (nhập mật khẩu admin qua prompt). `draft-vhost DOMAIN` sinh cấu hình tham khảo, KHÔNG tự thêm config vào OLS. Admin phải cấu hình LSAPI/suEXEC, tạo listener HTTP/HTTPS và map virtual host theo tài liệu OLS; kiểm tra `/usr/local/lsws/bin/openlitespeed -t` trước restart. Không dùng một user chung cho các website.
+Tạo website WordPress mới hoàn chỉnh (khuyến nghị):
+```bash
+sudo bm-ols site-create example.com --email admin@example.com --title "Website của tôi" --admin-user admin --yes
+# hoặc vào menu: sudo bm-ols menu -> 03 Tạo website WordPress
+```
+Lệnh tự tạo Linux user riêng, docroot `/home/USER/public_html`, database + DB user riêng, tải WordPress (locale vi), tạo `wp-config.php`, chạy `wp core install`, đặt permalink, tạo vhost OLS với LSAPI chạy đúng owner, thêm map vào listener HTTP, kiểm tra `openlitespeed -t` rồi reload `lsws`. Kết quả in URL, user/mật khẩu WP admin và DB (lưu lại ngay). Nếu thiếu hoặc sai ở bước nào, lệnh dừng và báo lỗi; chạy lại an toàn cho các bước đã xong. Sau đó trỏ DNS về IP server và mở TCP 80 nếu firewall ngoài chặn.
+
+Vẫn dùng được các lệnh nâng cao: `register`, `wp DOMAIN download --yes` (chạy với owner site), `wp-install`, `draft-vhost`, `create-vhost DOMAIN`. `draft-vhost` chỉ sinh cấu hình tham khảo; `create-vhost` mới ghi cấu hình vào OLS. Không dùng một user chung cho các website.
 `unregister DOMAIN --yes` chỉ xóa bản ghi, không xóa dữ liệu thực.
 
 ## 4. Database / SSL / service

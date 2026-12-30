@@ -116,7 +116,7 @@ dnf -y --refresh install \
   "openlitespeed-${OLS_VERSION}" \
   lsphp83 lsphp83-common lsphp83-mysqlnd lsphp83-opcache lsphp83-pdo \
   lsphp83-xml lsphp83-mbstring lsphp83-gd lsphp83-bcmath lsphp83-intl \
-  lsphp83-zip lsphp83-pecl-redis
+  lsphp83-zip lsphp83-pecl-redis unzip
 
 echo "Installing MariaDB ${MARIADB_SERIES}..."
 dnf -y install MariaDB-server MariaDB-client
@@ -152,7 +152,17 @@ EOF
 fi
 
 echo "Checking OpenLiteSpeed configuration..."
+set +e
 /usr/local/lsws/bin/openlitespeed -t
+ols_test=$?
+set -e
+if [[ "$ols_test" -ge 2 ]]; then
+  echo "OpenLiteSpeed config test failed (exit $ols_test)." >&2
+  exit 1
+fi
+if [[ "$ols_test" = 1 ]]; then
+  echo "OpenLiteSpeed config test returned warnings only; continuing."
+fi
 
 echo "Starting services..."
 systemctl enable --now lsws || { systemctl status lsws --no-pager || true; exit 1; }
@@ -167,11 +177,18 @@ for _ in 1 2 3 4 5; do
 done
 [[ "$ready" = 1 ]] || { echo "Cannot connect to MariaDB with /root/bm-db.cnf." >&2; exit 1; }
 
+# Optional Rich UI for bm-ols menu; plain fallback works without it.
+if ! /usr/bin/python3 -c 'import rich' >/dev/null 2>&1; then
+  echo "Installing Rich for BM-OLS menu..."
+  dnf -y install python3-pip >/dev/null 2>&1 || true
+  /usr/bin/python3 -m pip install --quiet 'rich==14.1.0' >/dev/null 2>&1 || true
+fi
+
 echo "Stack installed."
 echo "OpenLiteSpeed: $(/usr/local/lsws/bin/openlitespeed -v | head -1)"
 echo "PHP: $(/usr/local/lsws/lsphp83/bin/php -v | head -1)"
 echo "MariaDB: $(mariadb --version)"
-echo "WP-CLI: $(/usr/local/bin/wp --info --allow-root 2>/dev/null | head -1 || echo installed)"
-echo "Next: bm-ols adopt"
+echo "WP-CLI: $(/usr/local/lsws/lsphp83/bin/php /usr/local/bin/wp --info --allow-root 2>/dev/null | head -1 || echo installed)"
+echo "Next: bm-ols adopt, then bm-ols menu -> 03 Tạo website WordPress"
 echo "Optional OLS admin password: /usr/local/lsws/admin/misc/admpass.sh"
 echo "Firewall was not changed. Open TCP 80/443 if external access is needed."

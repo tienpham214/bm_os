@@ -141,8 +141,9 @@ class Manager:
             bp=Path(b).resolve()
             if bp.stat().st_uid!=0 or bp.stat().st_mode & 0o022 or any(q.stat().st_uid!=0 or q.stat().st_mode & 0o022 for q in bp.parents):
                 raise BMError("WP/PHP executable or parent not trusted.")
+        home=pwd.getpwnam(s["owner"]).pw_dir
         return out([exe("/usr/sbin/runuser","/usr/bin/runuser"),"-u",s["owner"],"--",php,binary,"--path="+s["path"],*([] if args[0]=="litespeed-purge" else ["--skip-plugins","--skip-themes"]),*args],input=input,timeout=timeout,
-                   env={"PATH":"/usr/local/bin:/usr/bin:/bin","LANG":"C.UTF-8"})
+                   env={"PATH":"/usr/local/bin:/usr/bin:/bin","LANG":"C.UTF-8","HOME":home})
     def backup(self,d,kind):
         s=self.site(d); bid=key(); target=self.root/"backups"/(bid+(".tar.gz" if kind=="files" else ".sql"))
         tmp=target.with_suffix(".partial")
