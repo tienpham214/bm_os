@@ -1,7 +1,7 @@
 # BM-OLS Manager Pro V2.0 · Independent Edition
 **2.0.0-rc.1 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
 
-BM-OLS viết mới bằng Python 3.12+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật WPTangToc. GPL-3.0-only cho mã BM mới; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
+BM-OLS viết mới bằng Python 3.12+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật bên ngoài. Mã do TienPV viết lại; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
 
 ## 1. Máy đích và giới hạn
 - Mục tiêu: Time4VPS AlmaLinux 9 (OpenVZ), 1 vCPU, 2GB RAM, 1TB. OLS 1.9.6, PHP 8.3, MariaDB 10.11 đã cài. Đây là mục tiêu, **chưa có kiểm thử trên máy đó**.
@@ -11,30 +11,15 @@ BM-OLS viết mới bằng Python 3.12+, SQLite, Rich, FastAPI và React/TypeScr
 - Các tác vụ cần root manager, nhưng WP-CLI và dump/tar website chạy dưới UID của chủ website, không dùng --allow-root. Chỉ user Linux UID >=1000.
 - **Tạo website tự động hoàn chỉnh, vhost listener, HTTPS binding, DB user/grant, import live, phân quyền user, lịch tự động, firewall, monitoring realtime chưa có.**
 
-## 2. Cài lần đầu (chỉ khi anh quyết định chạy)
-Sao lưu ngoài máy trước, đọc QA và các lệnh. Không chạy lệnh pipe curl vào bash.
-Trên AlmaLinux 9, kiểm tra phiên bản Python; nếu thiếu 3.12, xem trước giao dịch DNF rồi tự quyết định.
+## 2. Cài nhanh (một lệnh)
 ```bash
-python3.12 --version
-dnf install --assumeno python3.12 python3.12-pip
-# Nếu giao dịch an toàn và đã xác nhận:
-# dnf install python3.12 python3.12-pip
-sha256sum BM_OLS_Manager_Pro_V2.0_Independent_RC1_FULL.zip
-# So với SHA256SUMS.txt nhận từ nguồn tin cậy độc lập.
-unzip BM_OLS_Manager_Pro_V2.0_Independent_RC1_FULL.zip
-cd BM_OLS_Independent
-bash install.sh --dry-run
-sudo bash install.sh
+bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/bootstrap.sh)
 sudo bm-ols adopt
-sudo bm-ols status
 ```
-Cài Rich riêng nếu muốn menu đẹp (cần Internet đến nguồn PyPI hoặc wheelhouse do anh tin cậy):
+Chạy với `--dry-run` để kiểm tra trước:
 ```bash
-sudo python3.12 -m venv /opt/bm-ols/venv
-sudo /opt/bm-ols/venv/bin/pip install -r requirements-tui.txt
-sudo bm-ols menu
+bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/bootstrap.sh) --dry-run
 ```
-Không cần Rich để chạy CLI. `bm-ols --help` liệt kê cú pháp. `adopt` chỉ đọc config tồn tại và phiên bản; không parse toàn bộ vhost hay tự phát hiện owner. Không chạy installer nếu đang có bản BM cùng phiên bản: nó từ chối ghi đè.
 
 ## 3. Quản lý website
 Kiểm tra docroot/owner thật trong OLS (không giả định /home/domain/html):
@@ -125,4 +110,4 @@ Update phiên bản mới cần sửa version của source/installer và không 
 - docs/QA_REPORT.md: phạm vi kiểm thử, giới hạn, việc tiếp theo.
 - docs/TEST_LOG.txt, docs/TUI_TEST.txt, docs/BROWSER_TEST.txt: dấu vết thử.
 - LICENSE, THIRD_PARTY_NOTICES.md, licenses/: giấy phép.
-- Mã nguồn nghiệp vụ và UI tự viết, không dùng code Core/User WPTangToc.
+- Mã nguồn nghiệp vụ và UI tự viết, không dùng code Core/User của bên thứ ba.

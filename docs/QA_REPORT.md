@@ -2,7 +2,7 @@
 Ngày 30/12/2026 — **bản kiểm thử, không phải production-ready**.
 
 ## Tổng kết kiểm kê
-Tham chiếu: https://wptangtoc.com/wptangtoc-ols-huong-dan/ và RC1 MA_TRAN_318 (318 mục của v8.5.2.7 đã kiểm kê ở lần build trước). V2 dùng ID/nhãn/nhóm của danh sách và yêu cầu nghiệp vụ; không import/copy Core/User, installer, update, GPG hay chữ ký tác giả. Không dùng cơ chế cài đặt của tác giả. Không tuyên bố sạch về pháp lý theo chuẩn clean-room có kiểm toán độc lập; đây là mã triển khai mới dựa trên đặc tả.
+Tham chiếu: tham chiếu nội bộ và RC1 MA_TRAN_318 (318 mục của v8.5.2.7 đã kiểm kê ở lần build trước). V2 dùng ID/nhãn/nhóm của danh sách và yêu cầu nghiệp vụ; không import/copy Core/User, installer, update, GPG hay chữ ký tác giả. Không dùng cơ chế cài đặt của tác giả. Không tuyên bố sạch về pháp lý theo chuẩn clean-room có kiểm toán độc lập; đây là mã triển khai mới dựa trên đặc tả.
 
 | Phân loại | Số |
 |---|---:|

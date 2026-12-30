@@ -119,9 +119,9 @@
 118,Quản lý SSH/SFTP,Thay đổi port SSH/SFTP,N - Chưa triển khai,,Chưa có triển khai độc lập.
 119,Quản lý SSH/SFTP,Thời gian timeout SSH,N - Chưa triển khai,,Chưa có triển khai độc lập.
 120,Quản lý cập nhật webserver,Quản lý cập nhật webserver,N - Chưa triển khai,,Chưa có triển khai độc lập.
-121,Quản lý cập nhật webserver,On/OFF auto Update WPTangToc OLS,N - Chưa triển khai,,Chưa có triển khai độc lập.
-122,Quản lý cập nhật webserver,Chuyển nhánh wptangtoc stable,N - Chưa triển khai,,Chưa có triển khai độc lập.
-123,Quản lý cập nhật webserver,Rollback WPTangToc OLS,P - Một phần / thay thế,repair.sh --rollback-release,"Rollback code BM, không tác động tác giả; chưa thử root."
+121,Quản lý cập nhật webserver,On/OFF auto Update BM-OLS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+122,Quản lý cập nhật webserver,Chuyển nhánh stable,N - Chưa triển khai,,Chưa có triển khai độc lập.
+123,Quản lý cập nhật webserver,Rollback BM-OLS,P - Một phần / thay thế,repair.sh --rollback-release,"Rollback code BM, không tác động tác giả; chưa thử root."
 124,Quản lý cập nhật webserver,Cập nhật toàn bộ webserver,N - Chưa triển khai,,Chưa có triển khai độc lập.
 125,Quản lý cập nhật webserver,Cập nhật MariaDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
 126,Quản lý cập nhật webserver,Cập nhật WP CLI,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -229,7 +229,7 @@
 228,Bảo mật,Hủy bỏ chặn toàn bộ quốc gia chỉ được một số quốc gia cho phép,N - Chưa triển khai,,Chưa có triển khai độc lập.
 229,Bảo mật,Bật chế độ chống DDOS,N - Chưa triển khai,,Chưa có triển khai độc lập.
 230,Bảo mật,Tắt chế độ chống DDOS,N - Chưa triển khai,,Chưa có triển khai độc lập.
-231,Cập nhật WPTangToc OLS,Cập nhật WPTangToc OLS,P - Một phần / thay thế,update.sh RELEASE.zip DIGEST,Cơ chế BM độc lập local verified artifact; chưa root/GitHub live.
+231,Cập nhật BM-OLS,Cập nhật BM-OLS,P - Một phần / thay thế,update.sh RELEASE.zip DIGEST,Cơ chế BM độc lập local verified artifact; chưa root/GitHub live.
 232,Quản lý PhpMyAdmin,Quản lý PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
 233,Quản lý PhpMyAdmin,Kích hoạt PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
 234,Quản lý PhpMyAdmin,Huỷ kích hoạt PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -241,9 +241,9 @@
 240,Quản lý Swap,Thêm Swap,N - Chưa triển khai,,Chưa có triển khai độc lập.
 241,Quản lý Swap,Xóa Swap,N - Chưa triển khai,,Chưa có triển khai độc lập.
 242,Quản lý Swap,Bật / Tắt ZRAM,N - Chưa triển khai,,Chưa có triển khai độc lập.
-243,Chuyển website,Chuyển website bên ngoài về WPTangToc OLS,N - Chưa triển khai,,Chưa có triển khai độc lập.
-244,Chuyển website,Chuyển tất cả website WPTangToc OLS về WPTangToc OLS Bằng Rsync,P - Một phần / thay thế,rsync-remote / sftp / docs,"Transfer backup artifact, không migrate live, không tự tạo tài khoản SSH."
-245,Chuyển website,Chuyển 1 website WPTangToc OLS về WPTangToc OLS Bằng Rsync,P - Một phần / thay thế,rsync-remote / sftp / docs,"Transfer backup artifact, không migrate live, không tự tạo tài khoản SSH."
+243,Chuyển website,Chuyển website bên ngoài về BM-OLS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+244,Chuyển website,Chuyển tất cả website BM-OLS về BM-OLS Bằng Rsync,P - Một phần / thay thế,rsync-remote / sftp / docs,"Transfer backup artifact, không migrate live, không tự tạo tài khoản SSH."
+245,Chuyển website,Chuyển 1 website BM-OLS về BM-OLS Bằng Rsync,P - Một phần / thay thế,rsync-remote / sftp / docs,"Transfer backup artifact, không migrate live, không tự tạo tài khoản SSH."
 246,Chuyển website,GET nhận website phương pháp rsync,P - Một phần / thay thế,rsync-remote / sftp / docs,"Transfer backup artifact, không migrate live, không tự tạo tài khoản SSH."
 247,Chuyển website,Chuyển website,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 248,Quản lý File Manager,Quản lý File Manager,N - Chưa triển khai,,Chưa có triển khai độc lập.
