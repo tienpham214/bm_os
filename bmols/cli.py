@@ -5,6 +5,7 @@ from .core import Manager, BMError, system
 from . import operations as op
 from . import extra as ex
 from . import more as mo
+from . import server as sv
 
 ERRORS = (BMError, OSError, sqlite3.Error, ValueError, KeyError)
 
@@ -150,6 +151,15 @@ MAIN_ITEMS=[
  ("39","Backup: xóa file backup"),
  ("40","Log: xóa log"),
  ("41","Log: xem realtime (tail -f)"),
+ ("42","SSL: xóa chứng chỉ LE"),
+ ("43","SSL: mở rộng cert (www)"),
+ ("44","Domain: alias & redirect"),
+ ("45","DB: nối nguồn / wipe / engine"),
+ ("46","Backup nâng cao (live/auto/cloud)"),
+ ("47","Disk: dung lượng & file lớn"),
+ ("48","PHP: cấu hình & extension"),
+ ("49","Tài nguyên: TOP / mạng"),
+ ("50","Bảo mật: hotlink & quyền"),
 ]
 
 WP_ITEMS=[
@@ -183,6 +193,9 @@ WP_ITEMS=[
  ("28","Giới hạn RAM WordPress"),
  ("29","Quét code base64/mã hóa"),
  ("30","Bật/tắt XML-RPC"),
+ ("31","Cài lại WordPress (ALL)"),
+ ("32","Thiết lập Multisite"),
+ ("33","Đổi tiền tố database"),
 ]
 
 TRANSFER_ITEMS=[
@@ -191,6 +204,65 @@ TRANSFER_ITEMS=[
  ("03","Restic: backup/snapshots/check/init"),
  ("04","Restic: restore ra staging"),
  ("05","SFTP upload backup"),
+]
+
+DOMAIN_ITEMS=[
+ ("01","Thêm alias domain"),
+ ("02","Xóa alias domain"),
+ ("03","Thêm chuyển hướng 301"),
+ ("04","Xóa chuyển hướng"),
+ ("05","Bật/tắt redirect HTTPS"),
+]
+
+DBX_ITEMS=[
+ ("01","Nối DB vào wp-config"),
+ ("02","Bật/tắt auto tối ưu (cron)"),
+ ("03","Xóa trắng DB site"),
+ ("04","Đổi storage engine"),
+]
+
+BACKX_ITEMS=[
+ ("01","Phục hồi DB live"),
+ ("02","Phục hồi files live"),
+ ("03","Bật/tắt backup tự động"),
+ ("04","Xóa backup cũ"),
+ ("05","Upload backup lên cloud"),
+ ("06","Cloud: liệt kê/tải/xóa"),
+]
+
+DISK_ITEMS=[
+ ("01","Dung lượng ổ đĩa"),
+ ("02","File lớn nhất (toàn server)"),
+ ("03","Thư mục lớn nhất (toàn server)"),
+ ("04","File lớn nhất (website)"),
+ ("05","Thư mục lớn nhất (website)"),
+]
+
+PHPX_ITEMS=[
+ ("01","upload_max_filesize"),
+ ("02","memory_limit"),
+ ("03","max_execution_time"),
+ ("04","max_input_time"),
+ ("05","max_input_vars"),
+ ("06","Bật/tắt OPCache"),
+ ("07","Bật/tắt JIT"),
+ ("08","disable_functions"),
+ ("09","Cài PHP extension"),
+ ("10","Xóa PHP extension"),
+ ("11","Reset php.ini (BM override)"),
+]
+
+RES_ITEMS=[
+ ("01","Xem TOP tiến trình"),
+ ("02","Băng thông mạng"),
+ ("03","Ping internet"),
+]
+
+SEC_ITEMS=[
+ ("01","Bật/tắt hotlink"),
+ ("02","Thêm domain bypass hotlink"),
+ ("03","Redirect HTTPS (on/off)"),
+ ("04","Sửa quyền docroot"),
 ]
 
 def _pause(c): c.ask("Enter để tiếp tục",default="")
@@ -349,6 +421,14 @@ def menu_wp(m,c):
                 if c.confirm("Đặt WP_MEMORY_LIMIT="+size+" cho "+d+"?"): c.show(mo.wp_memory_limit(m,d,size))
             elif ch=="29":
                 c.show(mo.wp_base64_scan(m,d))
+            elif ch=="31":
+                if c.confirm("Tải lại core, cập nhật plugin/theme cho "+d+"?"): c.show(mo.wp_reinstall_all(m,d))
+            elif ch=="32":
+                sub=c.ask("Kiểu multisite",choices=["subdir","subdomain"],default="subdir")
+                if c.confirm("Chuyển "+d+" sang multisite "+sub+"?"): c.show(mo.wp_multisite(m,d,sub=="subdomain"))
+            elif ch=="33":
+                prefix=_ask_text(c,"Tiền tố mới (vd wp2_)")
+                if c.confirm("Đổi tiền tố bảng của "+d+" sang "+prefix+"?"): c.show(mo.wp_change_prefix(m,d,prefix))
         except ERRORS as e: c.print("Lỗi: "+str(e))
         _pause(c)
 
@@ -496,6 +576,206 @@ def h_log_follow(m,c):
     try: mo.site_log_follow(m,d,kind,lines)
     except KeyboardInterrupt: c.print("Đã dừng theo dõi.")
 
+def h_ssl_delete(m,c):
+    d=_ask_domain(c)
+    if c.confirm("Xóa chứng chỉ Let's Encrypt của "+d+"?"): c.show(mo.ssl_delete(m,d))
+def h_ssl_expand(m,c):
+    d=_ask_domain(c); email=_ask_text(c,"Email Let's Encrypt")
+    if c.confirm("Cấp/mở rộng chứng chỉ cho "+d+" và www."+d+"?"): c.show(mo.ssl_expand(m,d,email))
+
+def menu_domain(m,c):
+    while True:
+        c.options("DOMAIN · ALIAS & REDIRECT",DOMAIN_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",DOMAIN_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01":
+                d=_pick_site(m,c)
+                if d:
+                    alias=_ask_domain(c,"Alias domain (vd www.example.com)")
+                    if c.confirm("Thêm alias "+alias+" cho "+d+"?"): c.show(mo.domain_alias_add(m,d,alias))
+            elif ch=="02":
+                d=_pick_site(m,c)
+                if d:
+                    alias=_ask_domain(c,"Alias cần xóa")
+                    if c.confirm("Xóa alias "+alias+" khỏi "+d+"?"): c.show(mo.domain_alias_remove(m,d,alias))
+            elif ch=="03":
+                d=_pick_site(m,c)
+                if d:
+                    url=_ask_text(c,"URL đích (vd https://example.com)")
+                    if c.confirm("Chuyển hướng "+d+" sang "+url+"?"): c.show(sv.domain_redirect_set(m,d,url))
+            elif ch=="04":
+                d=_pick_site(m,c)
+                if d and c.confirm("Xóa chuyển hướng của "+d+"?"): c.show(sv.domain_redirect_remove(m,d))
+            elif ch=="05":
+                d=_pick_site(m,c)
+                if d:
+                    on=c.ask("Bật hay tắt",choices=["on","off"],default="on")
+                    if c.confirm("Chuyển redirect HTTPS "+on+" cho "+d+"?"): c.show(sv.ssl_redirect(m,d,on))
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
+def menu_dbx(m,c):
+    while True:
+        c.options("DATABASE NÂNG CAO",DBX_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",DBX_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01":
+                d=_pick_site(m,c)
+                if d:
+                    dbn=_ask_text(c,"Tên database"); dbu=_ask_text(c,"DB user")
+                    pw=c.ask("Mật khẩu DB",default="",password=True)
+                    host=c.ask("DB host",default="localhost").strip() or "localhost"
+                    if c.confirm("Ghi DB_* vào wp-config.php của "+d+"?"): c.show(mo.wp_db_connect(m,d,dbn,dbu,pw,host))
+            elif ch=="02":
+                on=c.ask("Bật hay tắt",choices=["on","off"],default="on")
+                hour=c.ask("Giờ (0-23)",default="3").strip() or "3"
+                minute=c.ask("Phút (0-59)",default="0").strip() or "0"
+                if c.confirm("Đặt lịch tối ưu DB ALL lúc "+hour+":"+minute+" ("+on+")?"): c.show(mo.db_optimize_schedule(m,on,hour,minute))
+            elif ch=="03":
+                d=_pick_site(m,c)
+                if d and c.confirm("XÓA TRẮNG toàn bộ bảng dữ liệu của "+d+"?"):
+                    if c.confirm("XÁC NHẬN LẦN CUỐI: dữ liệu DB của "+d+" sẽ mất?"): c.show(mo.wp_db_wipe(m,d))
+            elif ch=="04":
+                defaults=_defaults(c); dbn=_ask_text(c,"Tên database")
+                engine=c.ask("Storage engine",choices=["InnoDB","MyISAM","Aria"],default="InnoDB")
+                if c.confirm("Đổi engine các bảng của "+dbn+" sang "+engine+"?"): c.show(mo.db_convert_engine(m,defaults,dbn,engine))
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
+def menu_backx(m,c):
+    while True:
+        c.options("BACKUP NÂNG CAO",BACKX_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",BACKX_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01":
+                bid=_pick_backup(m,c)
+                if c.confirm("Phục hồi DB từ backup "+bid+"? (tự backup an toàn trước)"): c.show(mo.restore_live_db(m,bid))
+            elif ch=="02":
+                bid=_pick_backup(m,c)
+                if c.confirm("Phục hồi files từ backup "+bid+"? (tự backup an toàn trước)"): c.show(mo.restore_live_files(m,bid))
+            elif ch=="03":
+                d=_pick_site(m,c)
+                if d:
+                    kind=c.ask("Loại backup",choices=["files","db"],default="files")
+                    on=c.ask("Bật hay tắt lịch",choices=["on","off"],default="on")
+                    hour=c.ask("Giờ (0-23)",default="2").strip() or "2"
+                    minute=c.ask("Phút (0-59)",default="0").strip() or "0"
+                    if c.confirm("Đặt lịch backup "+kind+" cho "+d+" lúc "+hour+":"+minute+" ("+on+")?"): c.show(mo.backup_schedule(m,on,d,kind,hour,minute))
+            elif ch=="04":
+                days=_ask_text(c,"Xóa backup cũ hơn bao nhiêu ngày?")
+                d=c.ask("Domain (trống = tất cả)",default="").strip().lower() or None
+                if c.confirm("Xóa backup cũ hơn "+days+" ngày"+(" của "+d if d else " (tất cả)")+"?"): c.show(mo.backup_prune(m,days,d))
+            elif ch=="05":
+                bid=_pick_backup(m,c); remote=_ask_text(c,"Tên remote rclone (vd gdrive)")
+                if c.confirm("Upload backup "+bid+" lên "+remote+":bm-ols-backups?"): c.show(mo.rclone_upload(m,bid,remote))
+            elif ch=="06":
+                remote=_ask_text(c,"Tên remote rclone (vd gdrive)")
+                c.show(mo.rclone_cloud_list(remote))
+                if c.confirm("Tải một file từ cloud về?"):
+                    fname=_ask_text(c,"Tên file trên cloud")
+                    c.show(mo.rclone_download(m,remote,fname))
+                if c.confirm("Xóa một file trên cloud?"):
+                    fname=_ask_text(c,"Tên file cần xóa")
+                    if c.confirm("Xóa file "+fname+" trên "+remote+"?"): c.show(mo.rclone_delete(m,remote,fname))
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
+def menu_disk(m,c):
+    while True:
+        c.options("DISK",DISK_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",DISK_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01": c.show(sv.disk_info())
+            elif ch=="02":
+                if c.confirm("Quét file lớn nhất toàn server (có thể mất vài giây)?"): c.show(sv.large_files(m,None,20))
+            elif ch=="03":
+                if c.confirm("Quét thư mục lớn nhất toàn server (du /)?"): c.show(sv.server_large_dirs(15))
+            elif ch=="04":
+                d=_pick_site(m,c)
+                if d: c.show(sv.large_files(m,d,20))
+            elif ch=="05":
+                d=_pick_site(m,c)
+                if d: c.show(sv.site_large_dirs(m,d,15))
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
+def menu_phpx(m,c):
+    while True:
+        c.options("PHP: CẤU HÌNH & EXTENSION",PHPX_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",PHPX_ITEMS)
+        if ch=="00": return
+        try:
+            keys={"01":"upload_max_filesize","02":"memory_limit","03":"max_execution_time","04":"max_input_time","05":"max_input_vars"}
+            if ch in keys:
+                key=keys[ch]
+                cur=sv.php_get([key])["values"].get(key,"")
+                val=_ask_text(c,key+" hiện tại="+str(cur)+". Giá trị mới")
+                if c.confirm("Đặt "+key+"="+val+" cho PHP 8.3?"): c.show(sv.php_set(m,key,val))
+            elif ch=="06":
+                on=c.ask("Bật hay tắt OPCache",choices=["on","off"],default="on")
+                if c.confirm("Chuyển OPCache "+on+"?"): c.show(sv.php_set(m,"opcache.enable","1" if on=="on" else "0"))
+            elif ch=="07":
+                on=c.ask("Bật hay tắt JIT",choices=["on","off"],default="on")
+                if c.confirm("Chuyển JIT "+on+"?"): c.show(sv.php_jit(m,on))
+            elif ch=="08":
+                val=c.ask("Danh sách hàm cấm (cách nhau dấu phẩy, trống = bỏ cấm)",default="").strip()
+                if c.confirm("Đặt disable_functions="+val+"?"): c.show(sv.php_set(m,"disable_functions",val))
+            elif ch in ("09","10"):
+                name=_ask_text(c,"Tên PHP extension (vd redis, imagick)")
+                act="install" if ch=="09" else "remove"
+                if c.confirm(("Cài" if act=="install" else "Xóa")+" extension "+name+" (lsphp83-php-"+name+")?"): c.show(sv.php_extension(m,act,name))
+            elif ch=="11":
+                if c.confirm("Xóa file override 99-bm-ols.ini và khởi động lại lsws?"): c.show(sv.php_reset(m))
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
+def menu_res(m,c):
+    while True:
+        c.options("TÀI NGUYÊN",RES_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",RES_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01":
+                lines=c.ask("Số dòng",default="15").strip() or "15"
+                c.print(sv.top_snapshot(int(lines)))
+            elif ch=="02": c.show(sv.bandwidth())
+            elif ch=="03":
+                host=c.ask("Host ping",default="1.1.1.1").strip() or "1.1.1.1"
+                c.print(sv.ping_test(host))
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
+def menu_sec(m,c):
+    while True:
+        c.options("BẢO MẬT: HOTLINK & QUYỀN",SEC_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",SEC_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01":
+                d=_pick_site(m,c)
+                if d:
+                    on=c.ask("Bật hay tắt hotlink",choices=["on","off"],default="on")
+                    if c.confirm("Chuyển hotlink "+on+" cho "+d+"?"): c.show(sv.hotlink_set(m,d,on))
+            elif ch=="02":
+                d=_pick_site(m,c)
+                if d:
+                    alias=_ask_domain(c,"Domain được bypass (vd google.com)")
+                    c.show(sv.hotlink_bypass_add(m,d,alias))
+            elif ch=="03":
+                d=_pick_site(m,c)
+                if d:
+                    on=c.ask("Bật hay tắt redirect HTTPS",choices=["on","off"],default="on")
+                    if c.confirm("Chuyển redirect HTTPS "+on+" cho "+d+"?"): c.show(sv.ssl_redirect(m,d,on))
+            elif ch=="04":
+                d=_pick_site(m,c)
+                if d and c.confirm("Đặt lại owner/group/quyền file cho "+d+"?"): c.show(sv.site_fix_perms(m,d))
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
 MAIN_ACTIONS={
  "01":h_server,"02":h_sites,"03":h_create_wp,"04":h_create_static,"05":h_info,"06":h_check,"07":h_delete,
  "08":menu_wp,"09":h_search,"10":h_vhost_list,"11":h_ols_test,"12":h_vhost_create,"13":h_register,
@@ -505,6 +785,8 @@ MAIN_ACTIONS={
  "30":h_diagnose,"31":h_checkpoint,"32":h_panel,"33":h_sites_check_all,
  "34":h_db_drop,"35":h_db_users,"36":h_db_opt_all,"37":h_db_repair_all,"38":h_db_exec,
  "39":h_backup_delete,"40":h_log_clear,"41":h_log_follow,
+ "42":h_ssl_delete,"43":h_ssl_expand,"44":menu_domain,"45":menu_dbx,"46":menu_backx,
+ "47":menu_disk,"48":menu_phpx,"49":menu_res,"50":menu_sec,
 }
 
 def _menu(m,c):
@@ -551,6 +833,43 @@ def parser():
     q=cmd("wp-socket","domain","action");q.add_argument("--yes",action="store_true")
     q=cmd("wp-memory","domain","size");q.add_argument("--yes",action="store_true")
     cmd("wp-scan-base64","domain")
+    q=cmd("domain-alias-add","domain","alias");q.add_argument("--yes",action="store_true")
+    q=cmd("domain-alias-remove","domain","alias");q.add_argument("--yes",action="store_true")
+    q=cmd("domain-redirect-set","domain","url");q.add_argument("--yes",action="store_true")
+    q=cmd("domain-redirect-remove","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("ssl-redirect","domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("ssl-delete","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("ssl-expand","domain");q.add_argument("--email");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-reinstall-all","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-multisite","domain");q.add_argument("--subdomains",action="store_true");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-db-prefix","domain","prefix");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-db-connect","domain","--db","--user","--password");q.add_argument("--host",default="localhost");q.add_argument("--yes",action="store_true")
+    q=cmd("db-optimize-schedule","action");q.add_argument("--hour",default="3");q.add_argument("--minute",default="0");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-db-wipe","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("db-engine","database","engine");q.add_argument("--defaults",default="/root/bm-db.cnf");q.add_argument("--yes",action="store_true")
+    q=cmd("restore-live-db","id");q.add_argument("--yes",action="store_true")
+    q=cmd("restore-live-files","id");q.add_argument("--yes",action="store_true")
+    q=cmd("backup-schedule","domain","action");q.add_argument("--kind",choices=["files","db"],default="files");q.add_argument("--hour",default="2");q.add_argument("--minute",default="0");q.add_argument("--yes",action="store_true")
+    q=cmd("backup-prune","days");q.add_argument("--domain");q.add_argument("--yes",action="store_true")
+    q=cmd("rclone-upload","id","remote");q.add_argument("--yes",action="store_true")
+    cmd("rclone-list","remote")
+    q=cmd("rclone-download","remote","filename");q.add_argument("--yes",action="store_true")
+    q=cmd("rclone-delete","remote","filename");q.add_argument("--yes",action="store_true")
+    cmd("disk-info")
+    q=cmd("disk-files");q.add_argument("domain",nargs="?")
+    q=cmd("disk-dirs");q.add_argument("domain",nargs="?")
+    cmd("php-get")
+    q=cmd("php-set","key","value");q.add_argument("--yes",action="store_true")
+    q=cmd("php-jit","action");q.add_argument("--yes",action="store_true")
+    q=cmd("php-reset");q.add_argument("--yes",action="store_true")
+    q=cmd("php-extension","action","name");q.add_argument("--yes",action="store_true")
+    q=cmd("top");q.add_argument("--lines",type=int,default=15)
+    cmd("bandwidth")
+    q=cmd("ping");q.add_argument("host",nargs="?",default="1.1.1.1")
+    q.add_argument("--count",type=int,default=4)
+    q=cmd("hotlink","domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("hotlink-bypass","domain","alias");q.add_argument("--yes",action="store_true")
+    q=cmd("site-fix-perms","domain");q.add_argument("--yes",action="store_true")
     cmd("register","domain","path","owner")
     cmd("unregister","domain").add_argument("--yes",action="store_true")
     cmd("draft-vhost","domain")
@@ -682,6 +1001,99 @@ def main():
             if not a.yes:raise BMError("Cần --yes.")
             v=mo.wp_memory_limit(m,a.domain,a.size)
         elif c=="wp-scan-base64":v=mo.wp_base64_scan(m,a.domain)
+        elif c=="domain-alias-add":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.domain_alias_add(m,a.domain,a.alias)
+        elif c=="domain-alias-remove":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.domain_alias_remove(m,a.domain,a.alias)
+        elif c=="domain-redirect-set":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.domain_redirect_set(m,a.domain,a.url)
+        elif c=="domain-redirect-remove":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.domain_redirect_remove(m,a.domain)
+        elif c=="ssl-redirect":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.ssl_redirect(m,a.domain,a.action)
+        elif c=="ssl-delete":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.ssl_delete(m,a.domain)
+        elif c=="ssl-expand":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.ssl_expand(m,a.domain,a.email)
+        elif c=="wp-reinstall-all":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_reinstall_all(m,a.domain)
+        elif c=="wp-multisite":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_multisite(m,a.domain,a.subdomains)
+        elif c=="wp-db-prefix":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_change_prefix(m,a.domain,a.prefix)
+        elif c=="wp-db-connect":
+            if not a.yes:raise BMError("Cần --yes.")
+            if not (a.db and a.user and a.password):raise BMError("Cần --db, --user, --password.")
+            v=mo.wp_db_connect(m,a.domain,a.db,a.user,a.password,a.host)
+        elif c=="db-optimize-schedule":
+            if a.action=="on" and not a.yes:raise BMError("Cần --yes.")
+            v=mo.db_optimize_schedule(m,a.action,a.hour,a.minute)
+        elif c=="wp-db-wipe":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_db_wipe(m,a.domain)
+        elif c=="db-engine":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.db_convert_engine(m,a.defaults,a.database,a.engine)
+        elif c=="restore-live-db":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.restore_live_db(m,a.id)
+        elif c=="restore-live-files":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.restore_live_files(m,a.id)
+        elif c=="backup-schedule":
+            if a.action=="on" and not a.yes:raise BMError("Cần --yes.")
+            v=mo.backup_schedule(m,a.action,a.domain,a.kind,a.hour,a.minute)
+        elif c=="backup-prune":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.backup_prune(m,a.days,a.domain)
+        elif c=="rclone-upload":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.rclone_upload(m,a.id,a.remote)
+        elif c=="rclone-list":v=mo.rclone_cloud_list(a.remote)
+        elif c=="rclone-download":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.rclone_download(m,a.remote,a.filename)
+        elif c=="rclone-delete":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.rclone_delete(m,a.remote,a.filename)
+        elif c=="disk-info":v=sv.disk_info()
+        elif c=="disk-files":v=sv.large_files(m,a.domain,20)
+        elif c=="disk-dirs":v=sv.site_large_dirs(m,a.domain,15) if a.domain else sv.server_large_dirs(15)
+        elif c=="php-get":v=sv.php_get()
+        elif c=="php-set":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.php_set(m,a.key,a.value)
+        elif c=="php-jit":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.php_jit(m,a.action)
+        elif c=="php-reset":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.php_reset(m)
+        elif c=="php-extension":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.php_extension(m,a.action,a.name)
+        elif c=="top":v=sv.top_snapshot(a.lines)
+        elif c=="bandwidth":v=sv.bandwidth()
+        elif c=="ping":v=sv.ping_test(a.host,a.count)
+        elif c=="hotlink":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.hotlink_set(m,a.domain,a.action)
+        elif c=="hotlink-bypass":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.hotlink_bypass_add(m,a.domain,a.alias)
+        elif c=="site-fix-perms":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sv.site_fix_perms(m,a.domain)
         elif c=="wp-install":
             if not a.yes:raise BMError("Cần --yes.")
             v=op.wp_install(m,a.domain,a.email,a.user,a.title)

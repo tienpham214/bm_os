@@ -1,5 +1,5 @@
-A - Adapter chưa kiểm thử tích hợp: 46
-L - Kiểm thử cục bộ: 11
-N - Chưa triển khai: 217
-P - Một phần / thay thế: 44
+A - Adapter chưa kiểm thử tích hợp: 85
+L - Kiểm thử cục bộ: 15
+N - Chưa triển khai: 178
+P - Một phần / thay thế: 40
 TOTAL: 318

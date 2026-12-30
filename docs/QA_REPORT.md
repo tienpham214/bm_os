@@ -47,3 +47,8 @@ Mỗi dòng trong CSV có ID, nhóm, nhãn, trạng thái, lệnh và giới h�
 - Thêm 9 mục menu chính (33-41) và 11 mục WordPress (20-30): cập nhật toàn bộ, hạ cấp core/plugin, cài lại core, đổi home/siteurl, Heartbeat, xóa comment spam, DB Unix socket, giới hạn RAM, quét base64, XML-RPC, kiểm tra tất cả site, xóa DB, tài khoản DB, tối ưu/sửa chữa DB ALL, chạy SQL, xóa backup, xóa log, tail -f log.
 - Kiểm thử giả lập trên Windows: 48/48 test PASS (tests/test_menu_sim.py, tests/test_cli_sim.py, tests/test_more_sim.py); các thao tác hệ thống được mock. Chưa chạy trên AlmaLinux/OLS/MariaDB/WP-CLI thật.
 - Ma trận 318 mục hiện tại: 217 chưa triển khai, 44 một phần, 46 adapter chưa kiểm thử tích hợp, 11 kiểm thử cục bộ. Chưa đủ 318 tính năng.
+## Cập nhật 2.0.0-rc.5 (30/12/2026)
+- Thêm menu chính mục 42-50 (SSL xóa/mở rộng cert, submenu Domain/Database/Backup nâng cao/Disk/PHP/Tài nguyên/Bảo mật) và WordPress mục 31-33 (cài lại ALL, multisite, đổi tiền tố DB).
+- Thêm module bmols/server.py: disk, file/thư mục lớn, PHP ini override + extension, TOP/băng thông/ping, .htaccess redirect/HTTPS/hotlink, sửa quyền docroot.
+- Kiểm thử giả lập: 74/74 test PASS (thêm tests/test_server_sim.py, mở rộng test_menu_sim/test_cli_sim/test_more_sim). Các thao tác hệ thống vẫn được mock; chưa chạy trên AlmaLinux thực.
+- Ma trận 318 mục: 178 chưa triển khai, 40 một phần, 85 adapter chưa kiểm thử tích hợp, 15 kiểm thử cục bộ. Vẫn chưa đủ 318 tính năng.

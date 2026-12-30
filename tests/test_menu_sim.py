@@ -20,6 +20,10 @@ if os.name == "nt":
         class _Pw:
             def __init__(self, name="root", uid=0, gid=0, home="/root"):
                 self.pw_name, self.pw_uid, self.pw_gid, self.pw_dir = name, uid, gid, home
+                self.pw_passwd = "x"
+
+            def __getitem__(self, i):
+                return (self.pw_name, self.pw_passwd, self.pw_uid, self.pw_gid, "", self.pw_dir, "")[i]
 
         def _getpwnam(n):
             if n == "root":
@@ -37,6 +41,9 @@ if os.name == "nt":
         class _Gr:
             gr_name = "root"
 
+            def __getitem__(self, i):
+                return (self.gr_name, "x", 0)[i]
+
         grp.getgrgid = lambda g: _Gr()
         sys.modules["grp"] = grp
     for fn, val in (("geteuid", 0), ("getegid", 0)):
@@ -50,6 +57,7 @@ from bmols.core import Manager, BMError
 from bmols import operations as op
 from bmols import extra as ex
 from bmols import more as mo
+from bmols import server as sv
 
 SYS = {"time": "now", "hostname": "sim", "os": 'PRETTY_NAME="Sim"', "virtualization": "none",
        "cpu": 1, "load": [0.0, 0.0, 0.0], "ram_total": 2 * 2**30, "ram_used": 2**29,
@@ -131,7 +139,7 @@ class Codes(Base):
         self.assertEqual(cli._norm_code("0", codes), "00")
         self.assertEqual(cli._norm_code("00", codes), "00")
         self.assertEqual(cli._norm_code("", codes), "00")
-        for bad in ("42", "-1", "abc", "1.5", "99"):
+        for bad in ("51", "-1", "abc", "1.5", "99"):
             self.assertIsNone(cli._norm_code(bad, codes), bad)
 
     def test_choose_accepts_short_and_long(self):
@@ -233,6 +241,9 @@ class Handlers(Base):
             "28": (["256M", "y"], "mo.wp_memory_limit"),
             "29": ([], "mo.wp_base64_scan"),
             "30": (["on", "y"], "mo.wp_xmlrpc"),
+            "31": (["y"], "mo.wp_reinstall_all"),
+            "32": (["subdir", "y"], "mo.wp_multisite"),
+            "33": (["wp2_", "y"], "mo.wp_change_prefix"),
         }
         cases["3"] = (["core-update", "y"], "op.wp_action")
         for code, (answers, target) in cases.items():
@@ -339,6 +350,74 @@ class Handlers(Base):
         with patch.object(cli, "_pick_site", return_value="demo.example"), patch.object(mo, "site_log_follow", return_value=None) as f:
             self.run_handler(cli.h_log_follow, ["access", "20"]); f.assert_called_with(self.m, "demo.example", "access", 20)
 
+    def test_ssl_delete_expand_handlers(self):
+        with patch.object(mo, "ssl_delete", return_value={}) as f:
+            self.run_handler(cli.h_ssl_delete, ["demo.example", "y"]); f.assert_called_once()
+        with patch.object(mo, "ssl_expand", return_value={}) as f:
+            self.run_handler(cli.h_ssl_expand, ["demo.example", "a@b.co", "y"])
+            self.assertEqual(f.call_args.args[1:], ("demo.example", "a@b.co"))
+
+    def test_submenus(self):
+        cases = [
+            (cli.menu_domain, "1", ["www.demo.example", "y"], "mo.domain_alias_add"),
+            (cli.menu_domain, "2", ["www.demo.example", "y"], "mo.domain_alias_remove"),
+            (cli.menu_domain, "3", ["https://new.example", "y"], "sv.domain_redirect_set"),
+            (cli.menu_domain, "4", ["y"], "sv.domain_redirect_remove"),
+            (cli.menu_domain, "5", ["on", "y"], "sv.ssl_redirect"),
+            (cli.menu_dbx, "1", ["demo_db", "demo_user", "pw", "", "y"], "mo.wp_db_connect"),
+            (cli.menu_dbx, "2", ["on", "3", "15", "y"], "mo.db_optimize_schedule"),
+            (cli.menu_dbx, "3", ["y", "y"], "mo.wp_db_wipe"),
+            (cli.menu_dbx, "4", ["", "demo_db", "InnoDB", "y"], "mo.db_convert_engine"),
+            (cli.menu_backx, "1", ["20260101T000000-abcd1234", "y"], "mo.restore_live_db"),
+            (cli.menu_backx, "2", ["20260101T000000-abcd1234", "y"], "mo.restore_live_files"),
+            (cli.menu_backx, "3", ["files", "on", "2", "0", "y"], "mo.backup_schedule"),
+            (cli.menu_backx, "4", ["30", "", "y"], "mo.backup_prune"),
+            (cli.menu_backx, "5", ["20260101T000000-abcd1234", "gdrive", "y"], "mo.rclone_upload"),
+            (cli.menu_backx, "6", ["gdrive", "n", "n"], "mo.rclone_cloud_list"),
+            (cli.menu_disk, "1", [], "sv.disk_info"),
+            (cli.menu_disk, "2", ["y"], "sv.large_files"),
+            (cli.menu_disk, "3", ["y"], "sv.server_large_dirs"),
+            (cli.menu_disk, "4", [], "sv.large_files"),
+            (cli.menu_disk, "5", [], "sv.site_large_dirs"),
+            (cli.menu_res, "1", ["10"], "sv.top_snapshot"),
+            (cli.menu_res, "2", [], "sv.bandwidth"),
+            (cli.menu_res, "3", ["1.1.1.1"], "sv.ping_test"),
+            (cli.menu_sec, "1", ["on", "y"], "sv.hotlink_set"),
+            (cli.menu_sec, "2", ["google.com"], "sv.hotlink_bypass_add"),
+            (cli.menu_sec, "3", ["on", "y"], "sv.ssl_redirect"),
+            (cli.menu_sec, "4", ["y"], "sv.site_fix_perms"),
+        ]
+        for fn, code, answers, target in cases:
+            with self.subTest(menu=fn.__name__, code=code):
+                mod, name = target.split(".")
+                with patch.object(getattr(cli, mod), name, return_value="ok") as f:
+                    c = FakeConsole([code] + answers + ["", "0"])
+                    fn(self.m, c)
+                    self.assertTrue(f.called, f"{fn.__name__} item {code} did not call {target}")
+
+    def test_phpx_menu(self):
+        cases = [
+            ("1", ["64M", "y"], "sv.php_set"),
+            ("2", ["256M", "y"], "sv.php_set"),
+            ("3", ["300", "y"], "sv.php_set"),
+            ("4", ["120", "y"], "sv.php_set"),
+            ("5", ["5000", "y"], "sv.php_set"),
+            ("6", ["on", "y"], "sv.php_set"),
+            ("7", ["on", "y"], "sv.php_jit"),
+            ("8", ["exec,passthru", "y"], "sv.php_set"),
+            ("9", ["redis", "y"], "sv.php_extension"),
+            ("10", ["redis", "y"], "sv.php_extension"),
+            ("11", ["y"], "sv.php_reset"),
+        ]
+        for code, answers, target in cases:
+            with self.subTest(code=code):
+                mod, name = target.split(".")
+                with patch.object(sv, "php_get", return_value={"values": {}, "override": {}}), \
+                     patch.object(getattr(cli, mod), name, return_value="ok") as f:
+                    c = FakeConsole([code] + answers + ["", "0"])
+                    cli.menu_phpx(self.m, c)
+                    self.assertTrue(f.called, f"menu_phpx item {code} did not call {target}")
+
     def test_pick_site_by_index(self):
         with self.m.connect() as c:
             c.execute("INSERT INTO sites VALUES(?,?,?,?)", ("two.example", "/home/two/public_html", "demo", "2026-01-01"))
@@ -389,7 +468,7 @@ class RealConsole(Base):
         text = (Path(__file__).resolve().parent.parent / "install.sh").read_text(encoding="utf-8")
         for needle in ("/usr/bin/tienpv", "/usr/local/bin/tienpv", "ln -sfn \"$prefix/launcher\" /usr/bin/tienpv"):
             self.assertIn(needle, text)
-        self.assertIn("version=2.0.0-rc.4", text)
+        self.assertIn("version=" + cli.__version__, text)
 
 
 if __name__ == "__main__":

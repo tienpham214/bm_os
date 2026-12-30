@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tests.test_menu_sim import Base, FakeConsole, SYS
-from bmols import cli, operations as op, extra as ex
+from bmols import cli, operations as op, extra as ex, more as mo, server as sv
 from bmols.core import BMError
 
 
@@ -79,6 +79,16 @@ class Cli(Base):
             (["db-repair-all"], "mo.db_repair_all"),
             (["wp-scan-base64", "demo.example"], "mo.wp_base64_scan"),
             (["site-log-follow", "demo.example", "access"], "mo.site_log_follow"),
+            (["disk-info"], "sv.disk_info"),
+            (["disk-files"], "sv.large_files"),
+            (["disk-files", "demo.example"], "sv.large_files"),
+            (["disk-dirs"], "sv.server_large_dirs"),
+            (["disk-dirs", "demo.example"], "sv.site_large_dirs"),
+            (["php-get"], "sv.php_get"),
+            (["top"], "sv.top_snapshot"),
+            (["bandwidth"], "sv.bandwidth"),
+            (["ping"], "sv.ping_test"),
+            (["rclone-list", "gdrive"], "mo.rclone_cloud_list"),
         ]
         for argv, target in cases:
             with self.subTest(argv=argv):
@@ -125,6 +135,34 @@ class Cli(Base):
             (["wp-spam", "demo.example", "--yes"], "mo.wp_delete_spam"),
             (["wp-socket", "demo.example", "on", "--yes"], "mo.wp_db_socket"),
             (["wp-memory", "demo.example", "256M", "--yes"], "mo.wp_memory_limit"),
+            (["domain-alias-add", "demo.example", "www.demo.example", "--yes"], "mo.domain_alias_add"),
+            (["domain-alias-remove", "demo.example", "www.demo.example", "--yes"], "mo.domain_alias_remove"),
+            (["domain-redirect-set", "demo.example", "https://x.example", "--yes"], "sv.domain_redirect_set"),
+            (["domain-redirect-remove", "demo.example", "--yes"], "sv.domain_redirect_remove"),
+            (["ssl-redirect", "demo.example", "on", "--yes"], "sv.ssl_redirect"),
+            (["ssl-delete", "demo.example", "--yes"], "mo.ssl_delete"),
+            (["ssl-expand", "demo.example", "--email", "a@b.co", "--yes"], "mo.ssl_expand"),
+            (["wp-reinstall-all", "demo.example", "--yes"], "mo.wp_reinstall_all"),
+            (["wp-multisite", "demo.example", "--yes"], "mo.wp_multisite"),
+            (["wp-db-prefix", "demo.example", "wp2_", "--yes"], "mo.wp_change_prefix"),
+            (["wp-db-connect", "demo.example", "--db", "d", "--user", "u", "--password", "p", "--yes"], "mo.wp_db_connect"),
+            (["db-optimize-schedule", "on", "--yes"], "mo.db_optimize_schedule"),
+            (["wp-db-wipe", "demo.example", "--yes"], "mo.wp_db_wipe"),
+            (["db-engine", "d", "InnoDB", "--yes"], "mo.db_convert_engine"),
+            (["restore-live-db", "20260101T000000-abcd1234", "--yes"], "mo.restore_live_db"),
+            (["restore-live-files", "20260101T000000-abcd1234", "--yes"], "mo.restore_live_files"),
+            (["backup-schedule", "demo.example", "on", "--yes"], "mo.backup_schedule"),
+            (["backup-prune", "30", "--yes"], "mo.backup_prune"),
+            (["rclone-upload", "20260101T000000-abcd1234", "gdrive", "--yes"], "mo.rclone_upload"),
+            (["rclone-download", "gdrive", "f.tar.gz", "--yes"], "mo.rclone_download"),
+            (["rclone-delete", "gdrive", "f.tar.gz", "--yes"], "mo.rclone_delete"),
+            (["php-set", "memory_limit", "256M", "--yes"], "sv.php_set"),
+            (["php-jit", "on", "--yes"], "sv.php_jit"),
+            (["php-reset", "--yes"], "sv.php_reset"),
+            (["php-extension", "install", "redis", "--yes"], "sv.php_extension"),
+            (["hotlink", "demo.example", "on", "--yes"], "sv.hotlink_set"),
+            (["hotlink-bypass", "demo.example", "google.com", "--yes"], "sv.hotlink_bypass_add"),
+            (["site-fix-perms", "demo.example", "--yes"], "sv.site_fix_perms"),
         ]
         for argv, target in cases:
             with self.subTest(argv=argv):
@@ -162,6 +200,34 @@ class Cli(Base):
             ["wp-spam", "demo.example"],
             ["wp-socket", "demo.example", "on"],
             ["wp-memory", "demo.example", "256M"],
+            ["domain-alias-add", "demo.example", "www.demo.example"],
+            ["domain-alias-remove", "demo.example", "www.demo.example"],
+            ["domain-redirect-set", "demo.example", "https://x.example"],
+            ["domain-redirect-remove", "demo.example"],
+            ["ssl-redirect", "demo.example", "on"],
+            ["ssl-delete", "demo.example"],
+            ["ssl-expand", "demo.example", "--email", "a@b.co"],
+            ["wp-reinstall-all", "demo.example"],
+            ["wp-multisite", "demo.example"],
+            ["wp-db-prefix", "demo.example", "wp2_"],
+            ["wp-db-connect", "demo.example", "--db", "d", "--user", "u", "--password", "p"],
+            ["db-optimize-schedule", "on"],
+            ["wp-db-wipe", "demo.example"],
+            ["db-engine", "d", "InnoDB"],
+            ["restore-live-db", "20260101T000000-abcd1234"],
+            ["restore-live-files", "20260101T000000-abcd1234"],
+            ["backup-schedule", "demo.example", "on"],
+            ["backup-prune", "30"],
+            ["rclone-upload", "20260101T000000-abcd1234", "gdrive"],
+            ["rclone-download", "gdrive", "f.tar.gz"],
+            ["rclone-delete", "gdrive", "f.tar.gz"],
+            ["php-set", "memory_limit", "256M"],
+            ["php-jit", "on"],
+            ["php-reset"],
+            ["php-extension", "install", "redis"],
+            ["hotlink", "demo.example", "on"],
+            ["hotlink-bypass", "demo.example", "google.com"],
+            ["site-fix-perms", "demo.example"],
         ):
             with self.subTest(argv=argv):
                 rc, err = self.call_fail(argv)

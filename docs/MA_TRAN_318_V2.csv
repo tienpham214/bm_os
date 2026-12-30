@@ -8,12 +8,12 @@
 7,Quản lý WordPress,Hạ cấp WordPress Core,A - Adapter chưa kiểm thử tích hợp,wp-downgrade-core DOMAIN VERSION --yes,WP-CLI core update --version --force + update-db; kiểm thử mock.
 8,Quản lý WordPress,Hạ cấp Plugins,A - Adapter chưa kiểm thử tích hợp,wp-downgrade-plugin DOMAIN SLUG VERSION --yes,WP-CLI plugin install --version --force; kiểm thử mock.
 9,Quản lý WordPress,Cài lại WordPress Core,A - Adapter chưa kiểm thử tích hợp,wp-reinstall-core DOMAIN --yes,WP-CLI core download --force; kiểm thử mock.
-10,Quản lý WordPress,Cài lại WordPress (ALL),N - Chưa triển khai,,Chưa có triển khai độc lập.
+10,Quản lý WordPress,Cài lại WordPress (ALL),A - Adapter chưa kiểm thử tích hợp,wp-reinstall-all DOMAIN --yes,WP-CLI core download --force + plugin/theme update; kiểm thử mock.
 11,Quản lý WordPress,Quản lý Cập nhật WordPress,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 12,Quản lý WordPress,Cập nhật Url home && siteurl,A - Adapter chưa kiểm thử tích hợp,wp-url DOMAIN URL --yes,WP-CLI option update home/siteurl + rewrite flush; kiểm thử mock.
 13,Quản lý WordPress,Rewrite permalink,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN rewrite,"WP-CLI, không thêm rule OLS."
 14,Quản lý WordPress,On/Off chế độ bảo trì,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN maintenance-on/off,Chỉ WP maintenance mode.
-15,Quản lý WordPress,Thiết lập WordPress Multisite,N - Chưa triển khai,,Chưa có triển khai độc lập.
+15,Quản lý WordPress,Thiết lập WordPress Multisite,A - Adapter chưa kiểm thử tích hợp,wp-multisite DOMAIN [--subdomains] --yes,WP-CLI core multisite-convert; kiểm thử mock.
 16,Quản lý WordPress,Tối ưu hình ảnh,N - Chưa triển khai,,Chưa có triển khai độc lập.
 17,Quản lý WordPress,Tái tạo lại Thumbnail,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN thumbnail,WP-CLI.
 18,Quản lý WordPress,On/Off Tối ưu wp-cron,P - Một phần / thay thế,wp DOMAIN cron-off/on,Chỉ hằng DISABLE_WP_CRON; chưa tự tạo cron Linux.
@@ -24,7 +24,7 @@
 23,Quản lý WordPress,On/Off chỉnh sửa code dashboard,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN file-edit-off/on,WP-CLI config.
 24,Quản lý WordPress,Truy vấn và thay thế database,A - Adapter chưa kiểm thử tích hợp,wp-search DOMAIN OLD NEW [--apply],"Mặc định dry-run, test mock."
 25,Quản lý WordPress,Xoá transient database,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN transients,WP-CLI.
-26,Quản lý WordPress,Thay đổi tiền tố database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+26,Quản lý WordPress,Thay đổi tiền tố database,A - Adapter chưa kiểm thử tích hợp,wp-db-prefix DOMAIN PREFIX --yes,"RENAME TABLE + config set table_prefix, có hoàn tác; kiểm thử mock."
 27,Quản lý WordPress,Unix socket config database,A - Adapter chưa kiểm thử tích hợp,wp-socket DOMAIN on|off --yes,WP-CLI config set DB_HOST sang socket; kiểm thử mock.
 28,Quản lý WordPress,Tăng giới hạn ram WordPress,A - Adapter chưa kiểm thử tích hợp,wp-memory DOMAIN SIZE --yes,WP-CLI config set WP_MEMORY_LIMIT/WP_MAX_MEMORY_LIMIT; kiểm thử mock.
 29,Quản lý WordPress,Kiểm tra autoload database,P - Một phần / thay thế,wp DOMAIN autoload,"Đếm option, chưa phân tích kích thước từng option."
@@ -34,13 +34,13 @@
 33,Quản lý WordPress,Thay đổi salt cookie,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN salt,WP-CLI.
 34,Quản lý WordPress,Tắt / Bật XML RPC WordPress,A - Adapter chưa kiểm thử tích hợp,wp-xmlrpc DOMAIN on|off --yes,Ghi/xóa mu-plugin tắt XML-RPC; kiểm thử cục bộ.
 35,Quản lý Domain,Quản lý Domain,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
-36,Quản lý Domain,Thêm domain && subdomain,P - Một phần / thay thế,register + draft-vhost,"Registry và file draft kiểm thử; chưa tự map listener, tạo user hay kích hoạt site."
+36,Quản lý Domain,Thêm domain && subdomain,A - Adapter chưa kiểm thử tích hợp,site-create / site-static,"Tạo user, docroot, DB, WP-CLI, vhost OLS; adapter thật chưa chạy trên AlmaLinux."
 37,Quản lý Domain,Xoá domain,A - Adapter chưa kiểm thử tích hợp,site-delete DOMAIN --yes,Gỡ vhost OLS + bỏ đăng ký; xóa file/DB cần cờ riêng; kiểm thử logic.
 38,Quản lý Domain,Danh sách domain,L - Kiểm thử cục bộ,sites,"Registry SQLite, kiểm thử thực tế."
-39,Quản lý Domain,Thêm Parked Alias domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
-40,Quản lý Domain,Xóa Parked Alias domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
-41,Quản lý Domain,Chuyển hướng Domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
-42,Quản lý Domain,Xóa chuyển hướng Domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+39,Quản lý Domain,Thêm Parked Alias domain,A - Adapter chưa kiểm thử tích hợp,domain-alias-add DOMAIN ALIAS --yes,"Sửa vhAliases trong vhost BM-OLS, openlitespeed -t, reload; kiểm thử mock."
+40,Quản lý Domain,Xóa Parked Alias domain,A - Adapter chưa kiểm thử tích hợp,domain-alias-remove DOMAIN ALIAS --yes,Xóa alias khỏi vhAliases; kiểm thử mock.
+41,Quản lý Domain,Chuyển hướng Domain,A - Adapter chưa kiểm thử tích hợp,domain-redirect-set DOMAIN URL --yes,Ghi block redirect 301 vào .htaccess; kiểm thử cục bộ.
+42,Quản lý Domain,Xóa chuyển hướng Domain,A - Adapter chưa kiểm thử tích hợp,domain-redirect-remove DOMAIN --yes,Xóa block redirect khỏi .htaccess; kiểm thử cục bộ.
 43,Quản lý Domain,Thay đổi username,N - Chưa triển khai,,Chưa có triển khai độc lập.
 44,Quản lý Domain,Bật/Tắt đăng nhập username riêng domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
 45,Quản lý Domain,Khởi tạo subfolder website,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -50,13 +50,13 @@
 49,Quản lý SSL,Xóa thiết lập Cloudflare API DNS,N - Chưa triển khai,,Chưa có triển khai độc lập.
 50,Quản lý SSL,Quản lý SSL,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 51,Quản lý SSL,Cài đặt SSL FREE Let’s Encrypt,P - Một phần / thay thế,ssl DOMAIN issue --email ... --yes,"Certbot webroot; chưa thử ACME, chưa tự cài cert vào OLS."
-52,Quản lý SSL,Mở rộng chứng chỉ SSL FREE Let’s Encrypt,N - Chưa triển khai,,Chưa có triển khai độc lập.
+52,Quản lý SSL,Mở rộng chứng chỉ SSL FREE Let’s Encrypt,A - Adapter chưa kiểm thử tích hợp,ssl-expand DOMAIN --email ... --yes,Certbot -d domain -d www.domain --expand; chưa test ACME.
 53,Quản lý SSL,Kết nối Cloudflare DNS API Let’s Encrypt,N - Chưa triển khai,,Chưa có triển khai độc lập.
 54,Quản lý SSL,Gia hạn thủ công chứng chỉ SSL FREE Let’s Encrypt & Paid ACME EAB,P - Một phần / thay thế,ssl DOMAIN renew [--yes] / renew-test,"Certbot, chưa live; không có EAB thương mại hay reload tự động."
-55,Quản lý SSL,Xóa chứng chỉ SSL FREE Let’s Encrypt,N - Chưa triển khai,,Chưa có triển khai độc lập.
+55,Quản lý SSL,Xóa chứng chỉ SSL FREE Let’s Encrypt,A - Adapter chưa kiểm thử tích hợp,ssl-delete DOMAIN --yes,certbot delete --cert-name; kiểm thử logic.
 56,Quản lý SSL,"Thiết lập chứng chỉ SSL thương mại (ZeroSSL,GTS,Sectigo...)",N - Chưa triển khai,,Chưa có triển khai độc lập.
 57,Quản lý SSL,Kiểm tra chứng chỉ SSL đang sử dụng,A - Adapter chưa kiểm thử tích hợp,ssl DOMAIN inspect,"Xem cert local LetsEncrypt, chưa thử live."
-58,Quản lý SSL,Renew thiết lập lại [HTTP to HTTPS],N - Chưa triển khai,,Chưa có triển khai độc lập.
+58,Quản lý SSL,Renew thiết lập lại [HTTP to HTTPS],A - Adapter chưa kiểm thử tích hợp,ssl-redirect DOMAIN on|off --yes,Ghi/xóa block redirect HTTPS trong .htaccess; kiểm thử cục bộ.
 59,Quản lý SSL,Xóa chứng chỉ SSL thương mại,N - Chưa triển khai,,Chưa có triển khai độc lập.
 60,Quản lý Database,Quản lý Database,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 61,Quản lý Database,Thêm database,P - Một phần / thay thế,database CLIENT create --db NAME --yes,"Tạo schema, không tự tạo/grant user."
@@ -65,27 +65,27 @@
 64,Quản lý Database,Thông tin tài khoản database,A - Adapter chưa kiểm thử tích hợp,db-users,"SELECT user,host FROM mysql.user; kiểm thử mock."
 65,Quản lý Database,Xem dung lượng database,A - Adapter chưa kiểm thử tích hợp,database CLIENT sizes,MariaDB query.
 66,Quản lý Database,Thay đổi password database,N - Chưa triển khai,,Chưa có triển khai độc lập.
-67,Quản lý Database,Kết nối database với Source,N - Chưa triển khai,,Chưa có triển khai độc lập.
+67,Quản lý Database,Kết nối database với Source,A - Adapter chưa kiểm thử tích hợp,wp-db-connect DOMAIN --db ... --user ... --password ... --yes,WP-CLI config set DB_*; kiểm thử mock.
 68,Quản lý Database,Tối ưu database ALL,A - Adapter chưa kiểm thử tích hợp,db-optimize-all,WP-CLI db optimize cho mọi site WordPress; kiểm thử mock.
-69,Quản lý Database,T.Lập Auto tối ưu Database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+69,Quản lý Database,T.Lập Auto tối ưu Database,A - Adapter chưa kiểm thử tích hợp,db-optimize-schedule on|off --hour H --minute M,Ghi /etc/cron.d/bm-ols-db-optimize; kiểm thử validation.
 70,Quản lý Database,Sửa chữa database ALL,A - Adapter chưa kiểm thử tích hợp,db-repair-all,WP-CLI db repair cho mọi site WordPress; kiểm thử mock.
-71,Quản lý Database,Format trắng dữ liệu database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+71,Quản lý Database,Format trắng dữ liệu database,A - Adapter chưa kiểm thử tích hợp,wp-db-wipe DOMAIN --yes,WP-CLI db reset; kiểm thử mock.
 72,Quản lý Database,Remote Database,N - Chưa triển khai,,Chưa có triển khai độc lập.
 73,Quản lý Database,Force Restart MariaDB,A - Adapter chưa kiểm thử tích hợp,service mariadb restart --yes,Không force; systemctl chưa live.
 74,Quản lý Database,Thay đổi nhánh MariaDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
 75,Quản lý Database,Cài lại MariaDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
 76,Quản lý Database,Thực thi MariaDB CLI,A - Adapter chưa kiểm thử tích hợp,db-exec SQL --yes,Thực thi SQL qua file client mode 600; kiểm thử mock.
-77,Quản lý Database,"chuyển đổi định dang lưu trữ (INNODB, MYISAM, Aria)",N - Chưa triển khai,,Chưa có triển khai độc lập.
+77,Quản lý Database,"chuyển đổi định dang lưu trữ (INNODB, MYISAM, Aria)",A - Adapter chưa kiểm thử tích hợp,db-engine DB ENGINE --yes,ALTER TABLE ... ENGINE; kiểm thử mock.
 78,Sao lưu & Khôi phục,Sao lưu & Khôi phục,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 79,Sao lưu & Khôi phục,Sao lưu website,P - Một phần / thay thế,backup DOMAIN files + backup DOMAIN db,Hai artifact riêng; adapter backup chưa chạy với root/site thật.
-80,Sao lưu & Khôi phục,Khôi phục website,P - Một phần / thay thế,restore-stage ID DEST,"Giải nén staging thực tế, không restore live."
+80,Sao lưu & Khôi phục,Khôi phục website,A - Adapter chưa kiểm thử tích hợp,restore-live-files BACKUP_ID --yes,"Backup an toàn trước, kiểm tra tar, giải nén vào docroot, chown; kiểm thử logic."
 81,Sao lưu & Khôi phục,Sao lưu database,A - Adapter chưa kiểm thử tích hợp,backup DOMAIN db,WP-CLI export; chưa thử MariaDB thật.
-82,Sao lưu & Khôi phục,Khôi phục database,P - Một phần / thay thế,restore-stage ID DEST,"SQL staging, chưa import live."
-83,Sao lưu & Khôi phục,Tự động sao lưu website,P - Một phần / thay thế,docs / cron thủ công,Chưa có lịch tự động trong manager; hướng dẫn admin.
-84,Sao lưu & Khôi phục,Tắt tự động sao lưu website,N - Chưa triển khai,,Chưa có triển khai độc lập.
-85,Sao lưu & Khôi phục,Tự động sao lưu database,P - Một phần / thay thế,docs / cron thủ công,Chưa có lịch tự động trong manager; hướng dẫn admin.
-86,Sao lưu & Khôi phục,Tắt tự động sao lưu database,N - Chưa triển khai,,Chưa có triển khai độc lập.
-87,Sao lưu & Khôi phục,T.lập auto xóa File Backup hết hạn,N - Chưa triển khai,,Chưa có triển khai độc lập.
+82,Sao lưu & Khôi phục,Khôi phục database,A - Adapter chưa kiểm thử tích hợp,restore-live-db BACKUP_ID --yes,"Backup an toàn trước, wp db import; kiểm thử mock."
+83,Sao lưu & Khôi phục,Tự động sao lưu website,A - Adapter chưa kiểm thử tích hợp,backup-schedule DOMAIN on --kind files --yes,Ghi /etc/cron.d/bm-ols-backup-<domain>-files; kiểm thử validation.
+84,Sao lưu & Khôi phục,Tắt tự động sao lưu website,A - Adapter chưa kiểm thử tích hợp,backup-schedule DOMAIN off --kind files,Xóa file cron; kiểm thử validation.
+85,Sao lưu & Khôi phục,Tự động sao lưu database,A - Adapter chưa kiểm thử tích hợp,backup-schedule DOMAIN on --kind db --yes,Ghi /etc/cron.d/bm-ols-backup-<domain>-db; kiểm thử validation.
+86,Sao lưu & Khôi phục,Tắt tự động sao lưu database,A - Adapter chưa kiểm thử tích hợp,backup-schedule DOMAIN off --kind db,Xóa file cron; kiểm thử validation.
+87,Sao lưu & Khôi phục,T.lập auto xóa File Backup hết hạn,P - Một phần / thay thế,backup-prune DAYS --yes,Xóa backup cũ theo registry; chưa có lịch tự động.
 88,Sao lưu & Khôi phục,Huỷ T.lập auto xóa File Backup hết hạn,N - Chưa triển khai,,Chưa có triển khai độc lập.
 89,Sao lưu & Khôi phục,Xoá file Backup,L - Kiểm thử cục bộ,backup-delete ID --yes,Xóa file backup + bản ghi registry; test cục bộ.
 90,Sao lưu & Khôi phục,Sao lưu website luỹ tiến từng phần,P - Một phần / thay thế,restic backup --id ID,"Restic dedup bản lưu riêng, không incremental trực tiếp site."
@@ -93,11 +93,11 @@
 92,Sao lưu & Khôi phục,Thiết lập Google Drive,N - Chưa triển khai,,Chưa có triển khai độc lập.
 93,Sao lưu & Khôi phục,Thiết lập Microsoft OneDrive,N - Chưa triển khai,,Chưa có triển khai độc lập.
 94,Sao lưu & Khôi phục,Thiết lập S3 Storage (R2/AWS...),N - Chưa triển khai,,Chưa có triển khai độc lập.
-95,Sao lưu & Khôi phục,Download File backup cloud,N - Chưa triển khai,,Chưa có triển khai độc lập.
+95,Sao lưu & Khôi phục,Download File backup cloud,A - Adapter chưa kiểm thử tích hợp,rclone-download REMOTE FILENAME --yes,rclone copyto về state/backups; cần remote cấu hình sẵn; kiểm thử mock.
 96,Sao lưu & Khôi phục,Hủy đăng ký Cloud Rclone,N - Chưa triển khai,,Chưa có triển khai độc lập.
 97,Sao lưu & Khôi phục,T.lập auto xóa file backup hết hạn Cloud,N - Chưa triển khai,,Chưa có triển khai độc lập.
 98,Sao lưu & Khôi phục,Huỷ T.lập auto xóa file backup hết hạn Cloud,N - Chưa triển khai,,Chưa có triển khai độc lập.
-99,Sao lưu & Khôi phục,Xóa Backup trên cloud,N - Chưa triển khai,,Chưa có triển khai độc lập.
+99,Sao lưu & Khôi phục,Xóa Backup trên cloud,A - Adapter chưa kiểm thử tích hợp,rclone-delete REMOTE FILENAME --yes,rclone deletefile; kiểm thử mock.
 100,Sao lưu & Khôi phục,Chuyển đổi định dạng sao lưu database,P - Một phần / thay thế,backup DOMAIN db/files,"SQL/tar.gz cố định, không đổi định dạng."
 101,Sao lưu & Khôi phục,Chuyển đổi định dạng nén mã nguồn sao lưu,P - Một phần / thay thế,backup DOMAIN db/files,"SQL/tar.gz cố định, không đổi định dạng."
 102,Sao lưu & Khôi phục,Cấu hình Google Drive Client ID cá nhân (Nâng cao),N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -145,17 +145,17 @@
 144,Cấu hình Webserver,Thay đổi công cụ cấu hình,N - Chưa triển khai,,Chưa có triển khai độc lập.
 145,Cấu hình Webserver,Cấu hình Webserver,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 146,Quản lý PHP,Quản lý PHP,P - Một phần / thay thế,status,PHP version detection only.
-147,Quản lý PHP,Cấu hình Upload Max Filesize,N - Chưa triển khai,,Chưa có triển khai độc lập.
-148,Quản lý PHP,Cấu hình memory_limit,N - Chưa triển khai,,Chưa có triển khai độc lập.
-149,Quản lý PHP,Cấu hình max execution time,N - Chưa triển khai,,Chưa có triển khai độc lập.
-150,Quản lý PHP,Cấu hình max_input_time,N - Chưa triển khai,,Chưa có triển khai độc lập.
-151,Quản lý PHP,Cấu hình max_input_vars,N - Chưa triển khai,,Chưa có triển khai độc lập.
+147,Quản lý PHP,Cấu hình Upload Max Filesize,A - Adapter chưa kiểm thử tích hợp,php-set upload_max_filesize VALUE --yes,Ghi override 99-bm-ols.ini + restart lsws; kiểm thử mock.
+148,Quản lý PHP,Cấu hình memory_limit,A - Adapter chưa kiểm thử tích hợp,php-set memory_limit VALUE --yes,Ghi override 99-bm-ols.ini + restart lsws; kiểm thử mock.
+149,Quản lý PHP,Cấu hình max execution time,A - Adapter chưa kiểm thử tích hợp,php-set max_execution_time VALUE --yes,Ghi override 99-bm-ols.ini + restart lsws; kiểm thử mock.
+150,Quản lý PHP,Cấu hình max_input_time,A - Adapter chưa kiểm thử tích hợp,php-set max_input_time VALUE --yes,Ghi override 99-bm-ols.ini + restart lsws; kiểm thử mock.
+151,Quản lý PHP,Cấu hình max_input_vars,A - Adapter chưa kiểm thử tích hợp,php-set max_input_vars VALUE --yes,Ghi override 99-bm-ols.ini + restart lsws; kiểm thử mock.
 152,Quản lý PHP,Thay đổi version PHP domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
 153,Quản lý PHP,Thay đổi version PHP All,N - Chưa triển khai,,Chưa có triển khai độc lập.
 154,Quản lý PHP,Kiểm tra phiên bản PHP,L - Kiểm thử cục bộ,status,"Thăm dò PHP 8.3, binary mục tiêu chưa có."
-155,Quản lý PHP,Cài thêm PHP extension,N - Chưa triển khai,,Chưa có triển khai độc lập.
-156,Quản lý PHP,Xóa PHP extension,N - Chưa triển khai,,Chưa có triển khai độc lập.
-157,Quản lý PHP,Reset mặc định PHP.ini,N - Chưa triển khai,,Chưa có triển khai độc lập.
+155,Quản lý PHP,Cài thêm PHP extension,A - Adapter chưa kiểm thử tích hợp,php-extension install NAME --yes,dnf install lsphp83-php-NAME + restart lsws; kiểm thử mock.
+156,Quản lý PHP,Xóa PHP extension,A - Adapter chưa kiểm thử tích hợp,php-extension remove NAME --yes,dnf remove lsphp83-php-NAME + restart lsws; kiểm thử mock.
+157,Quản lý PHP,Reset mặc định PHP.ini,A - Adapter chưa kiểm thử tích hợp,php-reset --yes,Xóa override 99-bm-ols.ini + restart lsws; kiểm thử mock.
 158,Quản lý Logs,Quản lý Logs,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 159,Quản lý Logs,Bật/Tắt access && error log domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
 160,Quản lý Logs,Xem access log domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -173,26 +173,26 @@
 172,Duplicate nhân bản website,Duplicate nhân bản website,N - Chưa triển khai,,Chưa có triển khai độc lập.
 173,Quản lý mã nguồn,Quản lý mã nguồn,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 174,Quản lý mã nguồn,Kiểm tra dung lượng mã nguồn website,N - Chưa triển khai,,Chưa có triển khai độc lập.
-175,Phân quyền,Phân quyền,N - Chưa triển khai,,Chưa có triển khai độc lập.
+175,Phân quyền,Phân quyền,A - Adapter chưa kiểm thử tích hợp,site-fix-perms DOMAIN --yes,chown/chmod docroot theo owner; kiểm thử cục bộ.
 176,Quản lý Cache,Quản lý Cache,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 177,Quản lý Cache,Kích hoạt LScache WP,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN lscache-on,Plugin phải đã có; chưa integration.
 178,Quản lý Cache,Kiểm tra LScache,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN cache-status,WP-CLI plugin status.
 179,Quản lý Cache,On/Off Redis & Valkey & KeyDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
 180,Quản lý Cache,Bật/Tắt memcached,N - Chưa triển khai,,Chưa có triển khai độc lập.
-181,Quản lý Cache,Bật/tắt OPCache PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
-182,Quản lý Cache,On/Off PHP JIT Compiler,N - Chưa triển khai,,Chưa có triển khai độc lập.
+181,Quản lý Cache,Bật/tắt OPCache PHP,A - Adapter chưa kiểm thử tích hợp,php-set opcache.enable 0|1 --yes,Ghi override + restart lsws; kiểm thử mock.
+182,Quản lý Cache,On/Off PHP JIT Compiler,A - Adapter chưa kiểm thử tích hợp,php-jit on|off --yes,opcache.jit=1255/0 + jit_buffer_size; kiểm thử mock.
 183,Quản lý Cache,Xóa Cache website WordPress,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN lscache-purge / object-cache-flush,"WP-CLI, chưa integration."
 184,Quản lý Cache,Xóa Cache Redis/Valkey/KeyDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
 185,Quản lý Cache,Xóa Cache OPCache PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
 186,Quản lý Cache,T.Lập giới hạn disk Cache PAGE,N - Chưa triển khai,,Chưa có triển khai độc lập.
 187,Quản lý Cache,T.Lập CloudFlare CDN Cache API,N - Chưa triển khai,,Chưa có triển khai độc lập.
 188,Quản lý Disk,Quản lý Disk,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
-189,Quản lý Disk,Kiểm tra dung lượng website,N - Chưa triển khai,,Chưa có triển khai độc lập.
-190,Quản lý Disk,Kiểm tra dung lượng file lớn nhất,N - Chưa triển khai,,Chưa có triển khai độc lập.
-191,Quản lý Disk,Kiểm tra dung lượng thư mục lớn nhất,N - Chưa triển khai,,Chưa có triển khai độc lập.
-192,Quản lý Disk,Kiểm tra dung lượng file lớn nhất của domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
-193,Quản lý Disk,Kiểm tra dung lượng thư mục lớn nhất của domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
-194,Quản lý Disk,Kiểm tra ổ cứng (DISK),L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
+189,Quản lý Disk,Kiểm tra dung lượng website,P - Một phần / thay thế,site-info DOMAIN,Hiển thị dung lượng docroot; chưa có menu riêng theo site.
+190,Quản lý Disk,Kiểm tra dung lượng file lớn nhất,L - Kiểm thử cục bộ,disk-files,Quét file >1MB (giới hạn 200k file); kiểm thử cục bộ.
+191,Quản lý Disk,Kiểm tra dung lượng thư mục lớn nhất,L - Kiểm thử cục bộ,disk-dirs,du -x --max-depth=1 /; kiểm thử logic.
+192,Quản lý Disk,Kiểm tra dung lượng file lớn nhất của domain,L - Kiểm thử cục bộ,disk-files DOMAIN,Quét file lớn trong docroot; kiểm thử cục bộ.
+193,Quản lý Disk,Kiểm tra dung lượng thư mục lớn nhất của domain,L - Kiểm thử cục bộ,disk-dirs DOMAIN,du -x --max-depth=1 docroot; kiểm thử logic.
+194,Quản lý Disk,Kiểm tra ổ cứng (DISK),L - Kiểm thử cục bộ,disk-info,shutil.disk_usage('/'); kiểm thử cục bộ.
 195,Kiểm tra thông số server,Kiểm tra thông số server,L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
 196,Bảo mật,Quản lý CSF,N - Chưa triển khai,,Chưa có triển khai độc lập.
 197,Bảo mật,On/Off ModSecurity,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -212,8 +212,8 @@
 211,Bảo mật,On/Off LockDown WordPress,N - Chưa triển khai,,Chưa có triển khai độc lập.
 212,Bảo mật,On/Off open_basedir PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
 213,Bảo mật,On/Off hàm nguy hiểm của PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
-214,Bảo mật,On/Off Hotlinking,N - Chưa triển khai,,Chưa có triển khai độc lập.
-215,Bảo mật,Thêm domain bypass Hotlinking,N - Chưa triển khai,,Chưa có triển khai độc lập.
+214,Bảo mật,On/Off Hotlinking,A - Adapter chưa kiểm thử tích hợp,hotlink DOMAIN on|off --yes,Block RewriteRule trong .htaccess; kiểm thử cục bộ.
+215,Bảo mật,Thêm domain bypass Hotlinking,A - Adapter chưa kiểm thử tích hợp,hotlink-bypass DOMAIN ALIAS --yes,Thêm domain bypass vào block hotlink; kiểm thử cục bộ.
 216,Bảo mật,"Quét bảo mật, virus website (Yara)",N - Chưa triển khai,,Chưa có triển khai độc lập.
 217,Bảo mật,Xóa phần mềm diệt virus (Yara),N - Chưa triển khai,,Chưa có triển khai độc lập.
 218,Bảo mật,Thiết lập telegram chat,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -256,10 +256,10 @@
 255,Quản lý tài nguyên server,Kiểm tra CPU,L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
 256,Quản lý tài nguyên server,Kiểm tra RAM,L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
 257,Quản lý tài nguyên server,Kiểm tra công nghệ ảo hóa VPS,L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
-258,Quản lý tài nguyên server,Xem monitoring(TOP),P - Một phần / thay thế,status / panel snapshot,Không live top/process table.
-259,Quản lý tài nguyên server,Quản lý băng thông,N - Chưa triển khai,,Chưa có triển khai độc lập.
+258,Quản lý tài nguyên server,Xem monitoring(TOP),A - Adapter chưa kiểm thử tích hợp,top --lines N,ps snapshot; kiểm thử mock.
+259,Quản lý tài nguyên server,Quản lý băng thông,A - Adapter chưa kiểm thử tích hợp,bandwidth,Đọc /proc/net/dev; kiểm thử mock.
 260,Quản lý tài nguyên server,Kiểm tra tốc độ internet,N - Chưa triển khai,,Chưa có triển khai độc lập.
-261,Quản lý tài nguyên server,Kiểm tra tốc độ ping internet,N - Chưa triển khai,,Chưa có triển khai độc lập.
+261,Quản lý tài nguyên server,Kiểm tra tốc độ ping internet,A - Adapter chưa kiểm thử tích hợp,ping [HOST],ping -c 4; kiểm thử mock.
 262,Giả lập website,Giả lập từ một website nào đó trong hệ thống này,N - Chưa triển khai,,Chưa có triển khai độc lập.
 263,Giả lập website,Giả lập từ WordPress mới trắng,N - Chưa triển khai,,Chưa có triển khai độc lập.
 264,Giả lập website,Chuyển website giả lập vào website chính,N - Chưa triển khai,,Chưa có triển khai độc lập.

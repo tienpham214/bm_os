@@ -47,3 +47,12 @@ Covered:
 - Validation tests for new adapters (version/slug/URL/SQL/DB names), mu-plugin toggles, base64 scan, backup delete, log clear, site check all.
 Bug fixed: WP menu items 04-08 called op.wp_plugin (missing) -> ex.wp_plugin.
 Not covered: real AlmaLinux 9, OpenLiteSpeed, MariaDB, WP-CLI, certbot, SSH remote.
+
+=== 2026-12-30 2.0.0-rc.5 (Windows simulation, Python 3.13) ===
+Command: python -m unittest tests.test_menu_sim tests.test_cli_sim tests.test_more_sim tests.test_server_sim
+Result: Ran 74 tests - OK
+Added:
+- Menu main 42-50 + submenus Domain, Database, Backup advanced, Disk, PHP, Resources, Security; WP menu 31-33.
+- New tests for alias edit, redirect/SSL/hotlink .htaccess blocks, PHP ini override, disk scans, restore live (mock), backup prune, rclone mock, CLI dispatch and --yes gates.
+Bug fixed during tests: rclone_delete missing m parameter (NameError).
+Not covered: real AlmaLinux/OLS/MariaDB/WP-CLI/certbot/dnf/rclone remote.
