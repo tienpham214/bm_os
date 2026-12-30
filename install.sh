@@ -21,7 +21,9 @@ install -d -m 0700 /var/lib/bm-ols
 exec 9>"$prefix/.install.lock"; flock -n 9 || { echo "Another install in progress";exit 1; }
 dest="$prefix/releases/$version"
 [[ ! -e "$dest" ]] || { echo "Version already exists. Use repair.sh or a new release.";exit 1; }
-[[ ! -e /usr/local/bin/bm-ols || -L /usr/local/bin/bm-ols && "$(readlink /usr/local/bin/bm-ols)" = "$prefix/launcher" ]] || { echo "Existing bm-ols binary; refusing overwrite";exit 1; }
+for bin in /usr/bin/bm-ols /usr/local/bin/bm-ols; do
+  [[ ! -e "$bin" && ! -L "$bin" || -L "$bin" && "$(readlink "$bin")" = "$prefix/launcher" ]] || { echo "Existing bm-ols binary at $bin; refusing overwrite"; exit 1; }
+done
 stage="$(mktemp -d "$prefix/releases/.stage.XXXXXX")"
 trap 'rm -rf -- "$stage"' EXIT
 cp -a "$DIR/bmols" "$DIR/requirements-tui.txt" "$DIR/requirements-web.txt" "$DIR/LICENSE" "$DIR/THIRD_PARTY_NOTICES.md" "$stage/"
@@ -48,6 +50,7 @@ exec "$py" -m bmols.cli "\$@"
 EOF
 chmod 0755 "$prefix/.launcher.$$";mv -Tf "$prefix/.launcher.$$" "$prefix/launcher"
 ln -s "releases/$version" "$prefix/.current.$$";mv -Tf "$prefix/.current.$$" "$prefix/current"
+ln -sfn "$prefix/launcher" /usr/bin/bm-ols
 ln -sfn "$prefix/launcher" /usr/local/bin/bm-ols
 trap - EXIT
 bm-ols --version

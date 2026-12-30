@@ -103,7 +103,7 @@ bash repair.sh --check
 # Chỉ khi muốn rollback mã BM:
 bash repair.sh --rollback-release
 ```
-Update phiên bản mới cần sửa version của source/installer và không ghi đè release hiện hữu. Không dùng checksum từ cùng nguồn không tin cậy như một chữ ký; chưa có ký số release/cơ chế auto-update. Mã cài đặt chỉ thay /opt/bm-ols và /usr/local/bin/bm-ols, state riêng.
+Update phiên bản mới cần sửa version của source/installer và không ghi đè release hiện hữu. Không dùng checksum từ cùng nguồn không tin cậy như một chữ ký; chưa có ký số release/cơ chế auto-update. Mã cài đặt chỉ thay /opt/bm-ols, /usr/bin/bm-ols và /usr/local/bin/bm-ols, state riêng.
 
 ## 8. Kiểm thử và license
 - docs/MA_TRAN_318_V2.csv: đủ 318 dòng; phân loại trạng thái.
