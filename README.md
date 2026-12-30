@@ -21,6 +21,17 @@ Chạy với `--dry-run` để kiểm tra trước:
 bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/bootstrap.sh) --dry-run
 ```
 
+## 2.1 Cài stack OLS/PHP/MariaDB (tùy chọn)
+Máy sạch chưa có OpenLiteSpeed, PHP 8.3 hoặc MariaDB thì BM-OLS chỉ quản lý được sau khi cài stack. Lệnh một bước cài BM-OLS và stack:
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/bootstrap.sh) --with-stack --yes
+```
+Hoặc chỉ cài stack:
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/stack-install.sh) --yes
+```
+Script dùng repo chính thức LiteSpeed và MariaDB, không dùng mã WPTangToc. Nó cài OpenLiteSpeed 1.9.6, lsphp83 kèm extension WordPress, MariaDB 10.11 và WP-CLI. Script cũng tạo `/root/bm-db.cnf` mode 600 cho admin DB local, rồi bật `lsws` và `mariadb`. Script không đổi firewall, SSH, kernel, website hoặc vhost OLS hiện có. Chưa kiểm thử trên AlmaLinux 9 thật.
+
 ## 3. Quản lý website
 Kiểm tra docroot/owner thật trong OLS (không giả định /home/domain/html):
 ```bash
