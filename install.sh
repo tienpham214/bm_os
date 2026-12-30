@@ -20,21 +20,25 @@ install -d -m 0755 "$prefix" "$prefix/releases"
 install -d -m 0700 /var/lib/bm-ols
 exec 9>"$prefix/.install.lock"; flock -n 9 || { echo "Another install in progress";exit 1; }
 dest="$prefix/releases/$version"
-[[ ! -e "$dest" ]] || { echo "Version already exists. Use repair.sh or a new release.";exit 1; }
 for bin in /usr/bin/bm-ols /usr/local/bin/bm-ols; do
   [[ ! -e "$bin" && ! -L "$bin" || -L "$bin" && "$(readlink "$bin")" = "$prefix/launcher" ]] || { echo "Existing bm-ols binary at $bin; refusing overwrite"; exit 1; }
 done
-stage="$(mktemp -d "$prefix/releases/.stage.XXXXXX")"
-trap 'rm -rf -- "$stage"' EXIT
-cp -a "$DIR/bmols" "$DIR/requirements-tui.txt" "$DIR/requirements-web.txt" "$DIR/LICENSE" "$DIR/THIRD_PARTY_NOTICES.md" "$stage/"
-if [[ -d "$DIR/licenses" ]]; then cp -a "$DIR/licenses" "$stage/"; fi
-if [[ -d "$DIR/web/dist" ]]; then mkdir "$stage/web";cp -a "$DIR/web/dist" "$stage/web/";fi
-find "$stage" -type l -print -quit | grep -q . && { echo "Unexpected symlink";exit 1; } || true
-chown -R root:root "$stage"; chmod -R go-w "$stage"; chmod 0755 "$stage" "$stage/bmols"; find "$stage" -type d -exec chmod 0755 {} +; find "$stage" -type f -exec chmod 0644 {} +
-"$py" -m compileall -q "$stage/bmols"
-PYTHONPATH="$stage" "$py" -m bmols.cli --version
-# Optional Rich; no package installation on adopt path. Install explicitly afterward.
-mv "$stage" "$dest"
+if [[ -e "$dest" ]]; then
+  [[ -f "$dest/bmols/cli.py" ]] || { echo "Existing release is incomplete; remove $dest or use a new release."; exit 1; }
+  echo "Version already present; repairing launcher and command links."
+else
+  stage="$(mktemp -d "$prefix/releases/.stage.XXXXXX")"
+  trap 'rm -rf -- "$stage"' EXIT
+  cp -a "$DIR/bmols" "$DIR/requirements-tui.txt" "$DIR/requirements-web.txt" "$DIR/LICENSE" "$DIR/THIRD_PARTY_NOTICES.md" "$stage/"
+  if [[ -d "$DIR/licenses" ]]; then cp -a "$DIR/licenses" "$stage/"; fi
+  if [[ -d "$DIR/web/dist" ]]; then mkdir "$stage/web";cp -a "$DIR/web/dist" "$stage/web/";fi
+  find "$stage" -type l -print -quit | grep -q . && { echo "Unexpected symlink";exit 1; } || true
+  chown -R root:root "$stage"; chmod -R go-w "$stage"; chmod 0755 "$stage" "$stage/bmols"; find "$stage" -type d -exec chmod 0755 {} +; find "$stage" -type f -exec chmod 0644 {} +
+  "$py" -m compileall -q "$stage/bmols"
+  PYTHONPATH="$stage" "$py" -m bmols.cli --version
+  # Optional Rich; no package installation on adopt path. Install explicitly afterward.
+  mv "$stage" "$dest"
+fi
 if [[ -L "$prefix/current" ]]; then
   previous="$(readlink "$prefix/current")"
   ln -s "$previous" "$prefix/.previous.$$";mv -Tf "$prefix/.previous.$$" "$prefix/previous"
