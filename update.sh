@@ -8,7 +8,7 @@ tmp="$(mktemp -d)";trap 'rm -rf "$tmp"' EXIT
 zip="$tmp/release.zip"; expected="${2,,}"
 cp -- "$1" "$zip"
 [[ "$(sha256sum "$zip" | cut -d' ' -f1)" = "$expected" ]] || { echo "Digest mismatch";exit 1; }
-python3.12 - "$zip" "$tmp" <<'PY'
+python3 - "$zip" "$tmp" <<'PY'
 import sys,zipfile,pathlib,stat
 with zipfile.ZipFile(sys.argv[1]) as z:
     if sum(i.file_size for i in z.infolist())>250*1024**2:raise SystemExit("Package too big")

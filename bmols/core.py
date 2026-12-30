@@ -8,7 +8,10 @@ class BMError(RuntimeError): pass
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 def key(): return dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S")+"-"+secrets.token_hex(4)
 def sha(path):
-    with Path(path).open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
+    h=hashlib.sha256()
+    with Path(path).open("rb") as f:
+        for chunk in iter(lambda: f.read(1024*1024), b""): h.update(chunk)
+    return h.hexdigest()
 def domain(value):
     value=value.lower().rstrip(".")
     if len(value)>253 or not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+",value):
@@ -176,7 +179,14 @@ class Manager:
         dest.mkdir(mode=0o700)
         try:
             if b["kind"]=="files":
-                with tarfile.open(p) as t: t.extractall(dest,filter="data")
+                with tarfile.open(p) as t:
+                    base=dest.resolve()
+                    for m in t.getmembers():
+                        mp=Path(m.name)
+                        if mp.is_absolute() or ".." in mp.parts or not (m.isfile() or m.isdir()) or not (base/mp).resolve().is_relative_to(base):
+                            raise BMError("Backup chứa đường dẫn không an toàn.")
+                    try: t.extractall(dest,filter="data")
+                    except TypeError: t.extractall(dest)
             else: shutil.copyfile(p,dest/"database.sql"); (dest/"database.sql").chmod(0o600)
         except Exception:
             shutil.rmtree(dest); raise

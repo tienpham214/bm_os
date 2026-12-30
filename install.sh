@@ -9,7 +9,7 @@ for arg in "$@"; do
   case "$arg" in --dry-run) dry=1;; *) echo "Usage: bash install.sh [--dry-run]" >&2; exit 2;; esac
 done
 py="$(command -v python3.12 || command -v python3 || true)"
-[[ -n "$py" ]] && "$py" -c 'import sys; assert sys.version_info >= (3,12)' || { echo "Python 3.12+ required. AlmaLinux 9: dnf install python3.12 python3.12-pip (review transaction)."; exit 1; }
+[[ -n "$py" ]] && "$py" -c 'import sys; assert sys.version_info >= (3,9)' || { echo "Python 3.9+ required. AlmaLinux 9: dnf install python3 (review transaction)."; exit 1; }
 echo "BM-OLS $version · adopt-safe manager only"
 echo "Python: $py; install: $prefix; state: /var/lib/bm-ols"
 echo "No changes to OLS, PHP, MariaDB, network, kernel, DNF, SSH or WordPress."

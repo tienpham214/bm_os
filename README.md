@@ -1,7 +1,7 @@
 # BM-OLS Manager Pro V2.0 · Independent Edition
 **2.0.0-rc.1 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
 
-BM-OLS viết mới bằng Python 3.12+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật bên ngoài. Mã do TienPV viết lại; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
+BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật bên ngoài. Mã do TienPV viết lại; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
 
 ## 1. Máy đích và giới hạn
 - Mục tiêu: Time4VPS AlmaLinux 9 (OpenVZ), 1 vCPU, 2GB RAM, 1TB. OLS 1.9.6, PHP 8.3, MariaDB 10.11 đã cài. Đây là mục tiêu, **chưa có kiểm thử trên máy đó**.
@@ -81,7 +81,7 @@ bm-ols publish-panel /var/lib/bm-panel/snapshot.json
 # useradd --system --create-home --shell /bin/bash bm-panel
 # sudo -u bm-panel -H bash
 # dưới account không root:
-python3.12 -m venv ~/bm-panel-env
+python3 -m venv ~/bm-panel-env
 ~/bm-panel-env/bin/pip install fastapi==0.115.12 uvicorn==0.34.3
 export BM_PANEL_SNAPSHOT=/var/lib/bm-panel/snapshot.json
 read -rsp 'Token dài ngẫu nhiên >=32 ký tự: ' BM_PANEL_TOKEN; echo
