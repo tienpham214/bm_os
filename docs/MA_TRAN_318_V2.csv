@@ -1,0 +1,319 @@
+﻿ID,Nhóm tham chiếu,Tính năng tham chiếu,Trạng thái V2,Lệnh / vùng chức năng BM,Giới hạn và bằng chứng
+1,Quản lý WordPress,Quản lý WordPress (menu),P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+2,Quản lý WordPress,Cập nhật WordPress Core,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN core-update,"WP-CLI, cần backup riêng trước."
+3,Quản lý WordPress,Cập nhật Plugins,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN plugins-update,WP-CLI.
+4,Quản lý WordPress,Cập nhật Themes,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN themes-update,WP-CLI.
+5,Quản lý WordPress,Cập nhật WordPress (ALL),N - Chưa triển khai,,Chưa có triển khai độc lập.
+6,Quản lý WordPress,Kiểm tra phiên bản WordPress,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN version,WP-CLI.
+7,Quản lý WordPress,Hạ cấp WordPress Core,N - Chưa triển khai,,Chưa có triển khai độc lập.
+8,Quản lý WordPress,Hạ cấp Plugins,N - Chưa triển khai,,Chưa có triển khai độc lập.
+9,Quản lý WordPress,Cài lại WordPress Core,N - Chưa triển khai,,Chưa có triển khai độc lập.
+10,Quản lý WordPress,Cài lại WordPress (ALL),N - Chưa triển khai,,Chưa có triển khai độc lập.
+11,Quản lý WordPress,Quản lý Cập nhật WordPress,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+12,Quản lý WordPress,Cập nhật Url home && siteurl,N - Chưa triển khai,,Chưa có triển khai độc lập.
+13,Quản lý WordPress,Rewrite permalink,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN rewrite,"WP-CLI, không thêm rule OLS."
+14,Quản lý WordPress,On/Off chế độ bảo trì,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN maintenance-on/off,Chỉ WP maintenance mode.
+15,Quản lý WordPress,Thiết lập WordPress Multisite,N - Chưa triển khai,,Chưa có triển khai độc lập.
+16,Quản lý WordPress,Tối ưu hình ảnh,N - Chưa triển khai,,Chưa có triển khai độc lập.
+17,Quản lý WordPress,Tái tạo lại Thumbnail,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN thumbnail,WP-CLI.
+18,Quản lý WordPress,On/Off Tối ưu wp-cron,P - Một phần / thay thế,wp DOMAIN cron-off/on,Chỉ hằng DISABLE_WP_CRON; chưa tự tạo cron Linux.
+19,Quản lý WordPress,Tối ưu Heartbeat api,N - Chưa triển khai,,Chưa có triển khai độc lập.
+20,Quản lý WordPress,Xoá bình luận spam,N - Chưa triển khai,,Chưa có triển khai độc lập.
+21,Quản lý WordPress,Thay đổi PassWord WP-Admin,N - Chưa triển khai,,Chưa có triển khai độc lập.
+22,Quản lý WordPress,Login wp-admin magic link,N - Chưa triển khai,,Chưa có triển khai độc lập.
+23,Quản lý WordPress,On/Off chỉnh sửa code dashboard,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN file-edit-off/on,WP-CLI config.
+24,Quản lý WordPress,Truy vấn và thay thế database,A - Adapter chưa kiểm thử tích hợp,wp-search DOMAIN OLD NEW [--apply],"Mặc định dry-run, test mock."
+25,Quản lý WordPress,Xoá transient database,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN transients,WP-CLI.
+26,Quản lý WordPress,Thay đổi tiền tố database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+27,Quản lý WordPress,Unix socket config database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+28,Quản lý WordPress,Tăng giới hạn ram WordPress,N - Chưa triển khai,,Chưa có triển khai độc lập.
+29,Quản lý WordPress,Kiểm tra autoload database,P - Một phần / thay thế,wp DOMAIN autoload,"Đếm option, chưa phân tích kích thước từng option."
+30,Quản lý WordPress,Kiểm tra tốc độ hook,N - Chưa triển khai,,Chưa có triển khai độc lập.
+31,Quản lý WordPress,Kiểm tra Code mã hóa base64,N - Chưa triển khai,,Chưa có triển khai độc lập.
+32,Quản lý WordPress,On/Off wp debug WordPress,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN debug-on/off,WP-CLI.
+33,Quản lý WordPress,Thay đổi salt cookie,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN salt,WP-CLI.
+34,Quản lý WordPress,Tắt / Bật XML RPC WordPress,N - Chưa triển khai,,Chưa có triển khai độc lập.
+35,Quản lý Domain,Quản lý Domain,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+36,Quản lý Domain,Thêm domain && subdomain,P - Một phần / thay thế,register + draft-vhost,"Registry và file draft kiểm thử; chưa tự map listener, tạo user hay kích hoạt site."
+37,Quản lý Domain,Xoá domain,P - Một phần / thay thế,unregister DOMAIN --yes,"Chỉ xóa registry, không xóa domain thật."
+38,Quản lý Domain,Danh sách domain,L - Kiểm thử cục bộ,sites,"Registry SQLite, kiểm thử thực tế."
+39,Quản lý Domain,Thêm Parked Alias domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+40,Quản lý Domain,Xóa Parked Alias domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+41,Quản lý Domain,Chuyển hướng Domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+42,Quản lý Domain,Xóa chuyển hướng Domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+43,Quản lý Domain,Thay đổi username,N - Chưa triển khai,,Chưa có triển khai độc lập.
+44,Quản lý Domain,Bật/Tắt đăng nhập username riêng domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+45,Quản lý Domain,Khởi tạo subfolder website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+46,Quản lý Domain,Mở/Khóa Domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+47,Quản lý Domain,Kiểm tra hoạt động các website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+48,Quản lý SSL,Thiết lập Cloudflare API DNS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+49,Quản lý SSL,Xóa thiết lập Cloudflare API DNS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+50,Quản lý SSL,Quản lý SSL,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+51,Quản lý SSL,Cài đặt SSL FREE Let’s Encrypt,P - Một phần / thay thế,ssl DOMAIN issue --email ... --yes,"Certbot webroot; chưa thử ACME, chưa tự cài cert vào OLS."
+52,Quản lý SSL,Mở rộng chứng chỉ SSL FREE Let’s Encrypt,N - Chưa triển khai,,Chưa có triển khai độc lập.
+53,Quản lý SSL,Kết nối Cloudflare DNS API Let’s Encrypt,N - Chưa triển khai,,Chưa có triển khai độc lập.
+54,Quản lý SSL,Gia hạn thủ công chứng chỉ SSL FREE Let’s Encrypt & Paid ACME EAB,P - Một phần / thay thế,ssl DOMAIN renew [--yes] / renew-test,"Certbot, chưa live; không có EAB thương mại hay reload tự động."
+55,Quản lý SSL,Xóa chứng chỉ SSL FREE Let’s Encrypt,N - Chưa triển khai,,Chưa có triển khai độc lập.
+56,Quản lý SSL,"Thiết lập chứng chỉ SSL thương mại (ZeroSSL,GTS,Sectigo...)",N - Chưa triển khai,,Chưa có triển khai độc lập.
+57,Quản lý SSL,Kiểm tra chứng chỉ SSL đang sử dụng,A - Adapter chưa kiểm thử tích hợp,ssl DOMAIN inspect,"Xem cert local LetsEncrypt, chưa thử live."
+58,Quản lý SSL,Renew thiết lập lại [HTTP to HTTPS],N - Chưa triển khai,,Chưa có triển khai độc lập.
+59,Quản lý SSL,Xóa chứng chỉ SSL thương mại,N - Chưa triển khai,,Chưa có triển khai độc lập.
+60,Quản lý Database,Quản lý Database,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+61,Quản lý Database,Thêm database,P - Một phần / thay thế,database CLIENT create --db NAME --yes,"Tạo schema, không tự tạo/grant user."
+62,Quản lý Database,Xoá database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+63,Quản lý Database,Danh sách database,A - Adapter chưa kiểm thử tích hợp,database CLIENT list,MariaDB client.
+64,Quản lý Database,Thông tin tài khoản database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+65,Quản lý Database,Xem dung lượng database,A - Adapter chưa kiểm thử tích hợp,database CLIENT sizes,MariaDB query.
+66,Quản lý Database,Thay đổi password database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+67,Quản lý Database,Kết nối database với Source,N - Chưa triển khai,,Chưa có triển khai độc lập.
+68,Quản lý Database,Tối ưu database ALL,P - Một phần / thay thế,wp DOMAIN db-optimize / db-repair,"Theo site, không toàn bộ DB; chưa tích hợp."
+69,Quản lý Database,T.Lập Auto tối ưu Database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+70,Quản lý Database,Sửa chữa database ALL,P - Một phần / thay thế,wp DOMAIN db-optimize / db-repair,"Theo site, không toàn bộ DB; chưa tích hợp."
+71,Quản lý Database,Format trắng dữ liệu database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+72,Quản lý Database,Remote Database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+73,Quản lý Database,Force Restart MariaDB,A - Adapter chưa kiểm thử tích hợp,service mariadb restart --yes,Không force; systemctl chưa live.
+74,Quản lý Database,Thay đổi nhánh MariaDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
+75,Quản lý Database,Cài lại MariaDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
+76,Quản lý Database,Thực thi MariaDB CLI,P - Một phần / thay thế,database CLIENT list/sizes/create,Không mở SQL shell tùy ý.
+77,Quản lý Database,"chuyển đổi định dang lưu trữ (INNODB, MYISAM, Aria)",N - Chưa triển khai,,Chưa có triển khai độc lập.
+78,Sao lưu & Khôi phục,Sao lưu & Khôi phục,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+79,Sao lưu & Khôi phục,Sao lưu website,P - Một phần / thay thế,backup DOMAIN files + backup DOMAIN db,Hai artifact riêng; adapter backup chưa chạy với root/site thật.
+80,Sao lưu & Khôi phục,Khôi phục website,P - Một phần / thay thế,restore-stage ID DEST,"Giải nén staging thực tế, không restore live."
+81,Sao lưu & Khôi phục,Sao lưu database,A - Adapter chưa kiểm thử tích hợp,backup DOMAIN db,WP-CLI export; chưa thử MariaDB thật.
+82,Sao lưu & Khôi phục,Khôi phục database,P - Một phần / thay thế,restore-stage ID DEST,"SQL staging, chưa import live."
+83,Sao lưu & Khôi phục,Tự động sao lưu website,P - Một phần / thay thế,docs / cron thủ công,Chưa có lịch tự động trong manager; hướng dẫn admin.
+84,Sao lưu & Khôi phục,Tắt tự động sao lưu website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+85,Sao lưu & Khôi phục,Tự động sao lưu database,P - Một phần / thay thế,docs / cron thủ công,Chưa có lịch tự động trong manager; hướng dẫn admin.
+86,Sao lưu & Khôi phục,Tắt tự động sao lưu database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+87,Sao lưu & Khôi phục,T.lập auto xóa File Backup hết hạn,N - Chưa triển khai,,Chưa có triển khai độc lập.
+88,Sao lưu & Khôi phục,Huỷ T.lập auto xóa File Backup hết hạn,N - Chưa triển khai,,Chưa có triển khai độc lập.
+89,Sao lưu & Khôi phục,Xoá file Backup,N - Chưa triển khai,,Chưa có triển khai độc lập.
+90,Sao lưu & Khôi phục,Sao lưu website luỹ tiến từng phần,P - Một phần / thay thế,restic backup --id ID,"Restic dedup bản lưu riêng, không incremental trực tiếp site."
+91,Sao lưu & Khôi phục,Khôi phục website luỹ tiến từng phần,P - Một phần / thay thế,restic-restore-stage SNAPSHOT DEST,Chưa tích hợp; không restore live.
+92,Sao lưu & Khôi phục,Thiết lập Google Drive,N - Chưa triển khai,,Chưa có triển khai độc lập.
+93,Sao lưu & Khôi phục,Thiết lập Microsoft OneDrive,N - Chưa triển khai,,Chưa có triển khai độc lập.
+94,Sao lưu & Khôi phục,Thiết lập S3 Storage (R2/AWS...),N - Chưa triển khai,,Chưa có triển khai độc lập.
+95,Sao lưu & Khôi phục,Download File backup cloud,N - Chưa triển khai,,Chưa có triển khai độc lập.
+96,Sao lưu & Khôi phục,Hủy đăng ký Cloud Rclone,N - Chưa triển khai,,Chưa có triển khai độc lập.
+97,Sao lưu & Khôi phục,T.lập auto xóa file backup hết hạn Cloud,N - Chưa triển khai,,Chưa có triển khai độc lập.
+98,Sao lưu & Khôi phục,Huỷ T.lập auto xóa file backup hết hạn Cloud,N - Chưa triển khai,,Chưa có triển khai độc lập.
+99,Sao lưu & Khôi phục,Xóa Backup trên cloud,N - Chưa triển khai,,Chưa có triển khai độc lập.
+100,Sao lưu & Khôi phục,Chuyển đổi định dạng sao lưu database,P - Một phần / thay thế,backup DOMAIN db/files,"SQL/tar.gz cố định, không đổi định dạng."
+101,Sao lưu & Khôi phục,Chuyển đổi định dạng nén mã nguồn sao lưu,P - Một phần / thay thế,backup DOMAIN db/files,"SQL/tar.gz cố định, không đổi định dạng."
+102,Sao lưu & Khôi phục,Cấu hình Google Drive Client ID cá nhân (Nâng cao),N - Chưa triển khai,,Chưa có triển khai độc lập.
+103,Tải mã nguồn WordPress,Tải mã nguồn WordPress,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN download --yes,"Tải WordPress qua WP-CLI, cần docroot đã đăng ký."
+104,Quản lý Service Application,Quản lý Service Application,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+105,Quản lý Service Application,Bật Service Application,A - Adapter chưa kiểm thử tích hợp,service lsws|mariadb start|stop|restart --yes,Allowlist chỉ 2 service; chưa integration.
+106,Quản lý Service Application,Tắt Service Application,A - Adapter chưa kiểm thử tích hợp,service lsws|mariadb start|stop|restart --yes,Allowlist chỉ 2 service; chưa integration.
+107,Quản lý Service Application,Reboot Service Application,A - Adapter chưa kiểm thử tích hợp,service lsws|mariadb start|stop|restart --yes,Allowlist chỉ 2 service; chưa integration.
+108,Quản lý Service Application,Khởi động lại VPS/Server,N - Chưa triển khai,,Chưa có triển khai độc lập.
+109,Quản lý Service Application,Kiểm tra phiên bản service,L - Kiểm thử cục bộ,status,"Thăm dò phiên bản, không có binary mục tiêu trong lab."
+110,Quản lý Service Application,Thiết lập cảnh báo service ngừng hoạt động,N - Chưa triển khai,,Chưa có triển khai độc lập.
+111,Quản lý Mở/Khóa IP,Quản lý Mở/Khóa IP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+112,Quản lý Mở/Khóa IP,Khoá ip,N - Chưa triển khai,,Chưa có triển khai độc lập.
+113,Quản lý Mở/Khóa IP,Mở khoá ip,N - Chưa triển khai,,Chưa có triển khai độc lập.
+114,Quản lý Mở/Khóa IP,Danh sách IP bị khóa,N - Chưa triển khai,,Chưa có triển khai độc lập.
+115,Quản lý Mở/Khóa IP,Mở khoá ip tất cả,N - Chưa triển khai,,Chưa có triển khai độc lập.
+116,Quản lý SSH/SFTP,Quản lý SSH/SFTP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+117,Quản lý SSH/SFTP,Thay đổi password,N - Chưa triển khai,,Chưa có triển khai độc lập.
+118,Quản lý SSH/SFTP,Thay đổi port SSH/SFTP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+119,Quản lý SSH/SFTP,Thời gian timeout SSH,N - Chưa triển khai,,Chưa có triển khai độc lập.
+120,Quản lý cập nhật webserver,Quản lý cập nhật webserver,N - Chưa triển khai,,Chưa có triển khai độc lập.
+121,Quản lý cập nhật webserver,On/OFF auto Update WPTangToc OLS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+122,Quản lý cập nhật webserver,Chuyển nhánh wptangtoc stable,N - Chưa triển khai,,Chưa có triển khai độc lập.
+123,Quản lý cập nhật webserver,Rollback WPTangToc OLS,P - Một phần / thay thế,repair.sh --rollback-release,"Rollback code BM, không tác động tác giả; chưa thử root."
+124,Quản lý cập nhật webserver,Cập nhật toàn bộ webserver,N - Chưa triển khai,,Chưa có triển khai độc lập.
+125,Quản lý cập nhật webserver,Cập nhật MariaDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
+126,Quản lý cập nhật webserver,Cập nhật WP CLI,N - Chưa triển khai,,Chưa có triển khai độc lập.
+127,Preload Cache,Preload Cache,N - Chưa triển khai,,Chưa có triển khai độc lập.
+128,Quản lý WebGuiAdmin,Quản lý WebGuiAdmin,N - Chưa triển khai,,Không bật WebAdmin OLS tự động; web BM là thành phần riêng.
+129,Quản lý WebGuiAdmin,Kích hoạt,N - Chưa triển khai,,Không bật WebAdmin OLS tự động; web BM là thành phần riêng.
+130,Quản lý WebGuiAdmin,Huỷ kích hoạt,N - Chưa triển khai,,Không bật WebAdmin OLS tự động; web BM là thành phần riêng.
+131,Quản lý WebGuiAdmin,Đổi cổng port,N - Chưa triển khai,,Không bật WebAdmin OLS tự động; web BM là thành phần riêng.
+132,Quản lý WebGuiAdmin,Thay đổi ID va Password,N - Chưa triển khai,,Không bật WebAdmin OLS tự động; web BM là thành phần riêng.
+133,Quản lý WebGuiAdmin,Xem lại thông tin tài khoản,N - Chưa triển khai,,Không bật WebAdmin OLS tự động; web BM là thành phần riêng.
+134,Cấu hình Webserver,Cấu hình LiteSpeed,P - Một phần / thay thế,adopt / draft-vhost,"Kiểm tra config và draft, không edit config live."
+135,Cấu hình Webserver,Cấu hình Vhost,P - Một phần / thay thế,adopt / draft-vhost,"Kiểm tra config và draft, không edit config live."
+136,Cấu hình Webserver,Cấu hình Maria Database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+137,Cấu hình Webserver,Cấu hình .htaccess,N - Chưa triển khai,,Chưa có triển khai độc lập.
+138,Cấu hình Webserver,Cấu hình PHP.ini,N - Chưa triển khai,,Chưa có triển khai độc lập.
+139,Cấu hình Webserver,Cấu hình Cron JOB,N - Chưa triển khai,,Chưa có triển khai độc lập.
+140,Cấu hình Webserver,Cấu hình Redis/Valkey/KeyDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
+141,Cấu hình Webserver,Cấu hình Memcached,N - Chưa triển khai,,Chưa có triển khai độc lập.
+142,Cấu hình Webserver,Cấu hình Fail2ban,N - Chưa triển khai,,Chưa có triển khai độc lập.
+143,Cấu hình Webserver,Cấu hình Hostname,N - Chưa triển khai,,Chưa có triển khai độc lập.
+144,Cấu hình Webserver,Thay đổi công cụ cấu hình,N - Chưa triển khai,,Chưa có triển khai độc lập.
+145,Cấu hình Webserver,Cấu hình Webserver,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+146,Quản lý PHP,Quản lý PHP,P - Một phần / thay thế,status,PHP version detection only.
+147,Quản lý PHP,Cấu hình Upload Max Filesize,N - Chưa triển khai,,Chưa có triển khai độc lập.
+148,Quản lý PHP,Cấu hình memory_limit,N - Chưa triển khai,,Chưa có triển khai độc lập.
+149,Quản lý PHP,Cấu hình max execution time,N - Chưa triển khai,,Chưa có triển khai độc lập.
+150,Quản lý PHP,Cấu hình max_input_time,N - Chưa triển khai,,Chưa có triển khai độc lập.
+151,Quản lý PHP,Cấu hình max_input_vars,N - Chưa triển khai,,Chưa có triển khai độc lập.
+152,Quản lý PHP,Thay đổi version PHP domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+153,Quản lý PHP,Thay đổi version PHP All,N - Chưa triển khai,,Chưa có triển khai độc lập.
+154,Quản lý PHP,Kiểm tra phiên bản PHP,L - Kiểm thử cục bộ,status,"Thăm dò PHP 8.3, binary mục tiêu chưa có."
+155,Quản lý PHP,Cài thêm PHP extension,N - Chưa triển khai,,Chưa có triển khai độc lập.
+156,Quản lý PHP,Xóa PHP extension,N - Chưa triển khai,,Chưa có triển khai độc lập.
+157,Quản lý PHP,Reset mặc định PHP.ini,N - Chưa triển khai,,Chưa có triển khai độc lập.
+158,Quản lý Logs,Quản lý Logs,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+159,Quản lý Logs,Bật/Tắt access && error log domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+160,Quản lý Logs,Xem access log domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+161,Quản lý Logs,Xem access log domain có truy vấn,N - Chưa triển khai,,Chưa có triển khai độc lập.
+162,Quản lý Logs,Xem error log domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+163,Quản lý Logs,Bật/Tắt access log server,N - Chưa triển khai,,Chưa có triển khai độc lập.
+164,Quản lý Logs,Xem access log server,A - Adapter chưa kiểm thử tích hợp,log ols-access,Đọc tail khi file tồn tại.
+165,Quản lý Logs,Xem error log server,A - Adapter chưa kiểm thử tích hợp,log ols-error,Đọc tail khi file tồn tại.
+166,Quản lý Logs,Xem access log domain thời gian thực,N - Chưa triển khai,,Chưa có triển khai độc lập.
+167,Quản lý Logs,Kích hoạt / Huỷ kích hoạt Logs Database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+168,Quản lý Logs,Xem log database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+169,Quản lý Logs,Xem log database truy vấn chậm,N - Chưa triển khai,,Chưa có triển khai độc lập.
+170,Quản lý Logs,Xem kiểm tra tốc độ sử lý PHP hệ thống,N - Chưa triển khai,,Chưa có triển khai độc lập.
+171,Quản lý Logs,Xoá log,N - Chưa triển khai,,Chưa có triển khai độc lập.
+172,Duplicate nhân bản website,Duplicate nhân bản website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+173,Quản lý mã nguồn,Quản lý mã nguồn,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+174,Quản lý mã nguồn,Kiểm tra dung lượng mã nguồn website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+175,Phân quyền,Phân quyền,N - Chưa triển khai,,Chưa có triển khai độc lập.
+176,Quản lý Cache,Quản lý Cache,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+177,Quản lý Cache,Kích hoạt LScache WP,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN lscache-on,Plugin phải đã có; chưa integration.
+178,Quản lý Cache,Kiểm tra LScache,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN cache-status,WP-CLI plugin status.
+179,Quản lý Cache,On/Off Redis & Valkey & KeyDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
+180,Quản lý Cache,Bật/Tắt memcached,N - Chưa triển khai,,Chưa có triển khai độc lập.
+181,Quản lý Cache,Bật/tắt OPCache PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+182,Quản lý Cache,On/Off PHP JIT Compiler,N - Chưa triển khai,,Chưa có triển khai độc lập.
+183,Quản lý Cache,Xóa Cache website WordPress,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN lscache-purge / object-cache-flush,"WP-CLI, chưa integration."
+184,Quản lý Cache,Xóa Cache Redis/Valkey/KeyDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
+185,Quản lý Cache,Xóa Cache OPCache PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+186,Quản lý Cache,T.Lập giới hạn disk Cache PAGE,N - Chưa triển khai,,Chưa có triển khai độc lập.
+187,Quản lý Cache,T.Lập CloudFlare CDN Cache API,N - Chưa triển khai,,Chưa có triển khai độc lập.
+188,Quản lý Disk,Quản lý Disk,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+189,Quản lý Disk,Kiểm tra dung lượng website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+190,Quản lý Disk,Kiểm tra dung lượng file lớn nhất,N - Chưa triển khai,,Chưa có triển khai độc lập.
+191,Quản lý Disk,Kiểm tra dung lượng thư mục lớn nhất,N - Chưa triển khai,,Chưa có triển khai độc lập.
+192,Quản lý Disk,Kiểm tra dung lượng file lớn nhất của domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+193,Quản lý Disk,Kiểm tra dung lượng thư mục lớn nhất của domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+194,Quản lý Disk,Kiểm tra ổ cứng (DISK),L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
+195,Kiểm tra thông số server,Kiểm tra thông số server,L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
+196,Bảo mật,Quản lý CSF,N - Chưa triển khai,,Chưa có triển khai độc lập.
+197,Bảo mật,On/Off ModSecurity,N - Chưa triển khai,,Chưa có triển khai độc lập.
+198,Bảo mật,On/Off tường lửa 8G,N - Chưa triển khai,,Chưa có triển khai độc lập.
+199,Bảo mật,On/Off Litespeed đang bị DDOS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+200,Bảo mật,On/Off chống DDOS IP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+201,Bảo mật,On/Off chống DDOS website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+202,Bảo mật,On/Off chống DDOS 404,N - Chưa triển khai,,Chưa có triển khai độc lập.
+203,Bảo mật,On/Off chống DDOS tìm kiếm,N - Chưa triển khai,,Chưa có triển khai độc lập.
+204,Bảo mật,On/Off chống HTTP 403 website ALL,N - Chưa triển khai,,Chưa có triển khai độc lập.
+205,Bảo mật,On/Off chống bad bot,N - Chưa triển khai,,Chưa có triển khai độc lập.
+206,Bảo mật,On/Off chặn BOT AI Crawlers,N - Chưa triển khai,,Chưa có triển khai độc lập.
+207,Bảo mật,On/Off Bẫy ruồi Honeypot,N - Chưa triển khai,,Chưa có triển khai độc lập.
+208,Bảo mật,On/Off 2FA WordPress WP-Admin,N - Chưa triển khai,,Chưa có triển khai độc lập.
+209,Bảo mật,Xem lại tài khoản 2FA,N - Chưa triển khai,,Chưa có triển khai độc lập.
+210,Bảo mật,On/Off chống Brute Force WP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+211,Bảo mật,On/Off LockDown WordPress,N - Chưa triển khai,,Chưa có triển khai độc lập.
+212,Bảo mật,On/Off open_basedir PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+213,Bảo mật,On/Off hàm nguy hiểm của PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+214,Bảo mật,On/Off Hotlinking,N - Chưa triển khai,,Chưa có triển khai độc lập.
+215,Bảo mật,Thêm domain bypass Hotlinking,N - Chưa triển khai,,Chưa có triển khai độc lập.
+216,Bảo mật,"Quét bảo mật, virus website (Yara)",N - Chưa triển khai,,Chưa có triển khai độc lập.
+217,Bảo mật,Xóa phần mềm diệt virus (Yara),N - Chưa triển khai,,Chưa có triển khai độc lập.
+218,Bảo mật,Thiết lập telegram chat,N - Chưa triển khai,,Chưa có triển khai độc lập.
+219,Bảo mật,Thiết lập cảnh báo login SSH,N - Chưa triển khai,,Chưa có triển khai độc lập.
+220,Bảo mật,Tiêu chuẩn bảo mật CIS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+221,Bảo mật,On/Off Bảo Mật HSTS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+222,Bảo mật,Bảo mật,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+223,Bảo mật,Kích hoạt CSF,N - Chưa triển khai,,Chưa có triển khai độc lập.
+224,Bảo mật,Huỷ kích hoạt CSF,N - Chưa triển khai,,Chưa có triển khai độc lập.
+225,Bảo mật,Chặn quốc gia,N - Chưa triển khai,,Chưa có triển khai độc lập.
+226,Bảo mật,Chỉ cho phép một số quốc gia được truy cập,N - Chưa triển khai,,Chưa có triển khai độc lập.
+227,Bảo mật,Hủy bỏ chặn quốc gia,N - Chưa triển khai,,Chưa có triển khai độc lập.
+228,Bảo mật,Hủy bỏ chặn toàn bộ quốc gia chỉ được một số quốc gia cho phép,N - Chưa triển khai,,Chưa có triển khai độc lập.
+229,Bảo mật,Bật chế độ chống DDOS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+230,Bảo mật,Tắt chế độ chống DDOS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+231,Cập nhật WPTangToc OLS,Cập nhật WPTangToc OLS,P - Một phần / thay thế,update.sh RELEASE.zip DIGEST,Cơ chế BM độc lập local verified artifact; chưa root/GitHub live.
+232,Quản lý PhpMyAdmin,Quản lý PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
+233,Quản lý PhpMyAdmin,Kích hoạt PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
+234,Quản lý PhpMyAdmin,Huỷ kích hoạt PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
+235,Quản lý PhpMyAdmin,Cập nhật PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
+236,Quản lý PhpMyAdmin,Xem thông tin tài khoản bảo mật PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
+237,Quản lý PhpMyAdmin,Thay đổi Tài khoản đăng nhập PhpMyAdmin,N - Chưa triển khai,,Chưa có triển khai độc lập.
+238,Báo lỗi đến =>,Báo lỗi đến =>,P - Một phần / thay thế,events / docs,"Audit nội bộ, không gửi tác giả."
+239,Quản lý Swap,Quản lý Swap,P - Một phần / thay thế,status,Không đổi swap/ZRAM trong OpenVZ.
+240,Quản lý Swap,Thêm Swap,N - Chưa triển khai,,Chưa có triển khai độc lập.
+241,Quản lý Swap,Xóa Swap,N - Chưa triển khai,,Chưa có triển khai độc lập.
+242,Quản lý Swap,Bật / Tắt ZRAM,N - Chưa triển khai,,Chưa có triển khai độc lập.
+243,Chuyển website,Chuyển website bên ngoài về WPTangToc OLS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+244,Chuyển website,Chuyển tất cả website WPTangToc OLS về WPTangToc OLS Bằng Rsync,P - Một phần / thay thế,rsync-remote / sftp / docs,"Transfer backup artifact, không migrate live, không tự tạo tài khoản SSH."
+245,Chuyển website,Chuyển 1 website WPTangToc OLS về WPTangToc OLS Bằng Rsync,P - Một phần / thay thế,rsync-remote / sftp / docs,"Transfer backup artifact, không migrate live, không tự tạo tài khoản SSH."
+246,Chuyển website,GET nhận website phương pháp rsync,P - Một phần / thay thế,rsync-remote / sftp / docs,"Transfer backup artifact, không migrate live, không tự tạo tài khoản SSH."
+247,Chuyển website,Chuyển website,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+248,Quản lý File Manager,Quản lý File Manager,N - Chưa triển khai,,Chưa có triển khai độc lập.
+249,Quản lý File Manager,Kích hoạt File Manager,N - Chưa triển khai,,Chưa có triển khai độc lập.
+250,Quản lý File Manager,Huỷ kích hoạt File Manager,N - Chưa triển khai,,Chưa có triển khai độc lập.
+251,Quản lý File Manager,Thay đổi ID & PassWord Bảo mật,N - Chưa triển khai,,Chưa có triển khai độc lập.
+252,Quản lý File Manager,Xem lại thông tin tài khoản,N - Chưa triển khai,,Chưa có triển khai độc lập.
+253,Quản lý tài nguyên server,Quản lý tài nguyên server,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+254,Quản lý tài nguyên server,Kích hoạt/Huỷ kích hoạt phần mềm thông kê,N - Chưa triển khai,,Chưa có triển khai độc lập.
+255,Quản lý tài nguyên server,Kiểm tra CPU,L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
+256,Quản lý tài nguyên server,Kiểm tra RAM,L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
+257,Quản lý tài nguyên server,Kiểm tra công nghệ ảo hóa VPS,L - Kiểm thử cục bộ,status / adopt,"Đo hệ thống local, cgroup best effort."
+258,Quản lý tài nguyên server,Xem monitoring(TOP),P - Một phần / thay thế,status / panel snapshot,Không live top/process table.
+259,Quản lý tài nguyên server,Quản lý băng thông,N - Chưa triển khai,,Chưa có triển khai độc lập.
+260,Quản lý tài nguyên server,Kiểm tra tốc độ internet,N - Chưa triển khai,,Chưa có triển khai độc lập.
+261,Quản lý tài nguyên server,Kiểm tra tốc độ ping internet,N - Chưa triển khai,,Chưa có triển khai độc lập.
+262,Giả lập website,Giả lập từ một website nào đó trong hệ thống này,N - Chưa triển khai,,Chưa có triển khai độc lập.
+263,Giả lập website,Giả lập từ WordPress mới trắng,N - Chưa triển khai,,Chưa có triển khai độc lập.
+264,Giả lập website,Chuyển website giả lập vào website chính,N - Chưa triển khai,,Chưa có triển khai độc lập.
+265,Giả lập website,Giả lập website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+266,Tài trợ dự án,Tài trợ dự án,N - Chưa triển khai,,Ngoài phạm vi quản trị BM; không tái tạo liên kết tác giả.
+267,Nhóm Group thảo luận,Nhóm Group thảo luận,N - Chưa triển khai,,Ngoài phạm vi quản trị BM; không tái tạo liên kết tác giả.
+268,Quản lý Ngôn ngữ (Language),Quản lý Ngôn ngữ (Language),P - Một phần / thay thế,menu,"Tiếng Việt chính, chưa đa ngôn ngữ."
+269,Tài liệu hướng dẫn,Tài liệu hướng dẫn,L - Kiểm thử cục bộ,README.md / docs,"Có tài liệu, QA và matrix."
+270,Add ons,Bật/Tắt kiểm tra thông báo hạn SSL,N - Chưa triển khai,,Chưa có triển khai độc lập.
+271,Add ons,Bật/Tắt kiểm tra thông báo hạn Domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+272,Add ons,Bật/Tắt Tăng tốc Htaccess Cache,N - Chưa triển khai,,Chưa có triển khai độc lập.
+273,Add ons,Hiển thị IP Log Real bypass Cloudflare,N - Chưa triển khai,,Chưa có triển khai độc lập.
+274,Add ons,Thiết lập Proxy ngược (Reverse Proxy),N - Chưa triển khai,,Chưa có triển khai độc lập.
+275,Add ons,Chặn truy cập trực tiếp HTTP IP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+276,Add ons,Factory Reset LiteSpeed Webserver,N - Chưa triển khai,,Chưa có triển khai độc lập.
+277,Add ons,Factory Reset Htaccess website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+278,Add ons,Add ons,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+279,Thùng Rác,Thùng Rác,N - Chưa triển khai,,Chưa có triển khai độc lập.
+280,Thùng Rác,Xem danh sách website trong thùng rác,N - Chưa triển khai,,Chưa có triển khai độc lập.
+281,Thùng Rác,Phục hồi website (Restore),N - Chưa triển khai,,Chưa có triển khai độc lập.
+282,Thùng Rác,Dọn sạch thùng rác ngay lập tức,N - Chưa triển khai,,Chưa có triển khai độc lập.
+283,Thùng Rác,Bật / Tắt tính năng Thùng rác ảo,N - Chưa triển khai,,Chưa có triển khai độc lập.
+284,Thùng Rác,Thay đổi số ngày lưu trữ tự động,N - Chưa triển khai,,Chưa có triển khai độc lập.
+285,Mở Terminal / Dòng lệnh CLI,Mở Terminal / Dòng lệnh CLI,P - Một phần / thay thế,SSH,"Dùng phiên SSH hiện tại, không mở shell từ panel."
+286,Phân khu User (wptt-user),Quản lý Database,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+287,Phân khu User (wptt-user),Xóa toàn bộ dữ liệu Database (Wipe),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+288,Phân khu User (wptt-user),Kết nối Database với WordPress (wp-config.php),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+289,Phân khu User (wptt-user),Thông tin tài khoản Database,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+290,Phân khu User (wptt-user),Xem dung lượng Database,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+291,Phân khu User (wptt-user),Chuyển đổi Storage Engine Database,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+292,Phân khu User (wptt-user),Xem lại thông tin tài khoản đăng nhập (File Manager),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+293,Phân khu User (wptt-user),Thay đổi PassWord (SSH/SFTP),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+294,Phân khu User (wptt-user),Sao lưu & Khôi phục,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+295,Phân khu User (wptt-user),Sao lưu Website (Code & DB),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+296,Phân khu User (wptt-user),Khôi phục Website (Code & DB),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+297,Phân khu User (wptt-user),Sao lưu Database (Chỉ xuất SQL),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+298,Phân khu User (wptt-user),Khôi phục Database (Chỉ nhập SQL),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+299,Phân khu User (wptt-user),Xóa file Backup Local,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+300,Phân khu User (wptt-user),Thiết lập tự động Sao lưu Website,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+301,Phân khu User (wptt-user),Gỡ bỏ thiết lập tự động Sao lưu,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+302,Phân khu User (wptt-user),Thiết lập Backup lưu trữ Google Drive,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+303,Phân khu User (wptt-user),Gỡ bỏ thiết lập Backup Google Drive,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+304,Phân khu User (wptt-user),Tải (Download) file Backup từ Google Drive,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+305,Phân khu User (wptt-user),Xóa file Backup trên Google Drive,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+306,Phân khu User (wptt-user),Thiết lập Backup lưu trữ OneDrive,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+307,Phân khu User (wptt-user),Cài mới WordPress trắng,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+308,Phân khu User (wptt-user),Preload Cache,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+309,Phân khu User (wptt-user),Quản lý Logs,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+310,Phân khu User (wptt-user),Xem Access Log Website (Nhật ký truy cập),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+311,Phân khu User (wptt-user),Xem realtime Access Log Website (Nhật ký truy cập),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+312,Phân khu User (wptt-user),Quản lý Mã nguồn,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+313,Phân khu User (wptt-user),Kiểm tra dung lượng mã nguồn Website,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+314,Phân khu User (wptt-user),Xóa mã nguồn Website (Xóa sạch thư mục html),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+315,Phân khu User (wptt-user),Quản lý Cache,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+316,Phân khu User (wptt-user),Xóa Cache website WordPress,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+317,Phân khu User (wptt-user),Xoá Cache OPCACHE PHP,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+318,Phân khu User (wptt-user),Cấu hình Crontab (Hẹn giờ),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.

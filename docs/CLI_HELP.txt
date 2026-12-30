@@ -1,0 +1,13 @@
+usage: bm-ols [-h] [--version] [--state STATE]
+              {status,adopt,sites,backups,events,checkpoint,menu,register,unregister,draft-vhost,wp,wp-install,wp-search,backup,restore-stage,rollback,service,ssl,database,log,rsync,rsync-remote,restic-restore-stage,sftp,restic,publish-panel}
+              ...
+
+BM-OLS Manager Pro · Independent Edition
+
+positional arguments:
+  {status,adopt,sites,backups,events,checkpoint,menu,register,unregister,draft-vhost,wp,wp-install,wp-search,backup,restore-stage,rollback,service,ssl,database,log,rsync,rsync-remote,restic-restore-stage,sftp,restic,publish-panel}
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+  --state STATE

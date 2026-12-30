@@ -1,0 +1,38 @@
+test_auth (test_core.API.test_auth) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+ok
+test_no_openapi (test_core.API.test_no_openapi) ... ok
+test_no_snapshot (test_core.API.test_no_snapshot) ... ok
+test_read_only (test_core.API.test_read_only) ... ok
+test_snapshot (test_core.API.test_snapshot) ... ok
+test_adopt_readonly (test_core.Core.test_adopt_readonly) ... ok
+test_atomic (test_core.Core.test_atomic) ... ok
+test_checkpoint_rollback (test_core.Core.test_checkpoint_rollback) ... ok
+test_checkpoint_tamper (test_core.Core.test_checkpoint_tamper) ... ok
+test_db_credentials_permissions (test_core.Core.test_db_credentials_permissions) ... ok
+test_db_name (test_core.Core.test_db_name) ... ok
+test_db_system_protection (test_core.Core.test_db_system_protection) ... ok
+test_domain (test_core.Core.test_domain) ... ok
+test_real_subprocess (test_core.Core.test_real_subprocess) ... ok
+test_register_unregister (test_core.Core.test_register_unregister) ... ok
+test_registry_refuses_non_site_path (test_core.Core.test_registry_refuses_non_site_path) ... ok
+test_registry_refuses_symlink (test_core.Core.test_registry_refuses_symlink) ... ok
+test_remote_reject_injection (test_core.Core.test_remote_reject_injection) ... ok
+test_restic_credentials_permissions (test_core.Core.test_restic_credentials_permissions) ... ok
+test_restore_no_overwrite (test_core.Core.test_restore_no_overwrite) ... ok
+test_restore_reject_tamper (test_core.Core.test_restore_reject_tamper) ... ok
+test_restore_reject_traversal (test_core.Core.test_restore_reject_traversal) ... ok
+test_rsync_remote_mock (test_core.Core.test_rsync_remote_mock) ... ok
+test_sftp_argv_mock (test_core.Core.test_sftp_argv_mock) ... ok
+test_snapshot_no_private_metadata (test_core.Core.test_snapshot_no_private_metadata) ... ok
+test_stage_restore_real_archive (test_core.Core.test_stage_restore_real_archive) ... ok
+test_status_real (test_core.Core.test_status_real) ... ok
+test_vhost_draft (test_core.Core.test_vhost_draft) ... ok
+test_wp_confirmation (test_core.Core.test_wp_confirmation) ... ok
+test_wp_dispatch_mock (test_core.Core.test_wp_dispatch_mock) ... ok
+test_wp_search_preview_mock (test_core.Core.test_wp_search_preview_mock) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 0.413s
+
+OK

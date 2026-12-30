@@ -1,0 +1,43 @@
+# BM-OLS Manager Pro V2.0 Independent Edition — RC1
+Ngày 30/12/2026 — **bản kiểm thử, không phải production-ready**.
+
+## Tổng kết kiểm kê
+Tham chiếu: https://wptangtoc.com/wptangtoc-ols-huong-dan/ và RC1 MA_TRAN_318 (318 mục của v8.5.2.7 đã kiểm kê ở lần build trước). V2 dùng ID/nhãn/nhóm của danh sách và yêu cầu nghiệp vụ; không import/copy Core/User, installer, update, GPG hay chữ ký tác giả. Không dùng cơ chế cài đặt của tác giả. Không tuyên bố sạch về pháp lý theo chuẩn clean-room có kiểm toán độc lập; đây là mã triển khai mới dựa trên đặc tả.
+
+| Phân loại | Số |
+|---|---:|
+| Kiểm thử cục bộ (L) | 9 |
+| Có adapter, chưa kiểm thử tích hợp (A) | 26 |
+| Một phần / thay thế (P) | 48 |
+| Chưa triển khai (N) | 235 |
+| Tổng | 318 |
+
+Mỗi dòng trong CSV có ID, nhóm, nhãn, trạng thái, lệnh và giới hạn. L không đồng nghĩa chạy trên Time4VPS. 33 mục user (286–318) chưa thực hiện self-service. Số lượng adapter không phải số test. Một số tính năng BM mới (Restic, SFTP, Rsync, API snapshot, checkpoint) không có ID tương ứng hoàn toàn.
+
+## Môi trường và bằng chứng
+- Debian 13, Python 3.12.16, UID 1000 (không root); Rich 13.9.4 từ distro; FastAPI 0.141.1, Uvicorn 0.52.1, httpx 0.28.1. Dependency deploy web pin phiên bản ổn định khác, chưa test đúng pin; cần xác nhận lại khi cài.
+- Node/npm trong lab; React 19.1.1, Vite 6.3.6. npm install và npm run build có lockfile. Build production nằm trong web/dist.
+- **31/31 unittest PASS** (docs/TEST_LOG.txt): SQLite registry, checkpoint, rollback giữ audit, hash tamper, staging tar thật, chặn traversal, validation, atomic file, subprocess, snapshot và 5 test FastAPI; 4 test mock WP/SSH adapter. Các test quyền/validate không phải test kết nối remote.
+- **Rich TUI thực tế chạy**: nhập 00 trên terminal, menu hiển thị; docs/TUI_TEST.txt.
+- **Browser smoke test PASS**: Chromium headless 133 (bản tạm phục vụ QA), FastAPI bind localhost, login đúng/sai, chế độ demo, navigation, filter, refresh real snapshot, viewport 390 px, không JS errors trong smoke. Xem BROWSER_TEST.txt, PANEL_LOGIN.png, PANEL_DASHBOARD.png (demo), PANEL_MOBILE.png (snapshot lab).
+- bash syntax + installer dry-run PASS. Không chạy install root, update root, repair rollback-release root.
+- Dấu vết ban đầu Chromium hệ thống không có binary, thay bằng Chromium npm tạm thời; browser nằm ngoài ZIP, không phải dependency chạy server. Không phát hành nó.
+- Không có OLS, MariaDB, WP-CLI, rsync/restic thật trong environment này. Không kết nối VPS, không sửa user/SSH/firewall/DB, không gửi backup remote. Không benchmark 1 vCPU/2GB. Không push GitHub. Không test GitHub Actions thực tế.
+
+## Phạm vi code và giới hạn cần kiểm chứng
+- Lõi: SQLite + lock, audit thành công, site allowlist path, UID owner, atomic backup index, SHA256, restore-stage. Audit chưa ghi tất cả lỗi/attempt; retention chưa tự động. Backup file và DB tách riêng, không bảo đảm snapshot nhất quán.
+- OLS adopt: đọc config path, version, vhost config list; không takeover hoàn chỉnh, không tự enable admin, không thay cấu hình. Vhost draft cần admin map listener / LSAPI / suEXEC và xác thực.
+- WP: adapter WP-CLI theo owner, read/write allowlist, prompt mật khẩu WP install; phải test plugin compatibility, WP config và DB thật dưới user đúng. DB adapter sơ khai (list/size/create schema).
+- SSL: certbot issue/renew/inspect; không cài SSL vào OLS hay restart sau renewal. Cần DNS/HTTP challenge thật.
+- Rsync, Restic, SFTP: gửi artifact/restore vào staging, chưa test end-to-end. Không tự setup account nhận, repo, quota/timer. SFTP rename và rsync remote không verify hash remote. Restic restore có thể để staging dở nếu thất bại.
+- Web: chỉ xem snapshot có token và localhost, không mutation root, không realtime, không RBAC. Browser token không lưu localStorage. Snapshot 644 chứa metadata vận hành; hạn chế parent nếu cần.
+- Checkpoint chỉ registry, không phải snapshot server; rollback release code chưa thử root. Release digest cần kênh tin cậy độc lập; chưa ký số/tự cập nhật. Không tự dùng khóa GPG tác giả.
+- Hỗ trợ OpenVZ bằng thiết kế không chạm host kernel, không phụ thuộc Docker, cgroup memory best effort; cần test runtime Alma9 thực.
+- Chưa kiểm toán bảo mật chuyên sâu, không khuyến nghị cấp truy cập từ Internet. Không có cam kết chạy an toàn trên production chưa test.
+
+## Điều kiện trước production
+1. Clone VPS/test VM Alma9 OpenVZ, snapshot ngoài máy, xác nhận quyền DB.
+2. Test installer/root, owner nonroot PHP/WP, tạo site thử, cert staging, DB dump/restore và bản rollback thực tế.
+3. Test remote rsync/SFTP/Restic, xác minh hash từ đích, restore code+DB, kiểm tra RPO/RTO và dung lượng. Kiểm tra SSH key/ACL và quota.
+4. Giới hạn tài nguyên/cron không chạy đồng thời; test peak RAM, I/O 1TB.
+5. Thực hiện vhost self-service, HTTPS binding, quản lý user/grants, live restore có rollback, scheduler, quy trình release ký độc lập. Hoàn thiện ma trận theo từng tính năng trước khi quảng bá parity.

@@ -1,0 +1,3 @@
+BM-OLS 2.0.0-rc.1 · adopt-safe manager only
+Python: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12; install: /opt/bm-ols; state: /var/lib/bm-ols
+No changes to OLS, PHP, MariaDB, network, kernel, DNF, SSH or WordPress.

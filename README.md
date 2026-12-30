@@ -1,0 +1,128 @@
+# BM-OLS Manager Pro V2.0 · Independent Edition
+**2.0.0-rc.1 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
+
+BM-OLS viết mới bằng Python 3.12+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật WPTangToc. GPL-3.0-only cho mã BM mới; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
+
+## 1. Máy đích và giới hạn
+- Mục tiêu: Time4VPS AlmaLinux 9 (OpenVZ), 1 vCPU, 2GB RAM, 1TB. OLS 1.9.6, PHP 8.3, MariaDB 10.11 đã cài. Đây là mục tiêu, **chưa có kiểm thử trên máy đó**.
+- Cài BM không cài lại OLS/MariaDB, không sửa DNF, network-scripts, firewall, SSH, kernel, ZRAM, swap, BBR, quota hay khởi động lại service.
+- Không dùng Docker; SSH CLI khởi chạy khi cần. Web panel tùy chọn, chỉ đọc, một worker, localhost. Chưa benchmark RAM trên VPS.
+- Không chạy song song installer khác. Nếu đã từng chạy installer dở dang, DB root có thể không còn quyền. Không reset DB hoặc xóa user. Cần quyền đăng nhập MariaDB hợp lệ từ admin hiện tại.
+- Các tác vụ cần root manager, nhưng WP-CLI và dump/tar website chạy dưới UID của chủ website, không dùng --allow-root. Chỉ user Linux UID >=1000.
+- **Tạo website tự động hoàn chỉnh, vhost listener, HTTPS binding, DB user/grant, import live, phân quyền user, lịch tự động, firewall, monitoring realtime chưa có.**
+
+## 2. Cài lần đầu (chỉ khi anh quyết định chạy)
+Sao lưu ngoài máy trước, đọc QA và các lệnh. Không chạy lệnh pipe curl vào bash.
+Trên AlmaLinux 9, kiểm tra phiên bản Python; nếu thiếu 3.12, xem trước giao dịch DNF rồi tự quyết định.
+```bash
+python3.12 --version
+dnf install --assumeno python3.12 python3.12-pip
+# Nếu giao dịch an toàn và đã xác nhận:
+# dnf install python3.12 python3.12-pip
+sha256sum BM_OLS_Manager_Pro_V2.0_Independent_RC1_FULL.zip
+# So với SHA256SUMS.txt nhận từ nguồn tin cậy độc lập.
+unzip BM_OLS_Manager_Pro_V2.0_Independent_RC1_FULL.zip
+cd BM_OLS_Independent
+bash install.sh --dry-run
+sudo bash install.sh
+sudo bm-ols adopt
+sudo bm-ols status
+```
+Cài Rich riêng nếu muốn menu đẹp (cần Internet đến nguồn PyPI hoặc wheelhouse do anh tin cậy):
+```bash
+sudo python3.12 -m venv /opt/bm-ols/venv
+sudo /opt/bm-ols/venv/bin/pip install -r requirements-tui.txt
+sudo bm-ols menu
+```
+Không cần Rich để chạy CLI. `bm-ols --help` liệt kê cú pháp. `adopt` chỉ đọc config tồn tại và phiên bản; không parse toàn bộ vhost hay tự phát hiện owner. Không chạy installer nếu đang có bản BM cùng phiên bản: nó từ chối ghi đè.
+
+## 3. Quản lý website
+Kiểm tra docroot/owner thật trong OLS (không giả định /home/domain/html):
+```bash
+sudo bm-ols adopt
+sudo bm-ols register example.com /home/site/public_html site
+sudo bm-ols sites
+sudo bm-ols wp example.com version
+sudo bm-ols wp example.com plugins
+sudo bm-ols wp example.com check
+sudo bm-ols backup example.com files
+sudo bm-ols backup example.com db
+# Thao tác WP thay đổi cần xác nhận:
+sudo bm-ols wp example.com core-update --yes
+sudo bm-ols wp example.com plugins-update --yes
+sudo bm-ols wp example.com themes-update --yes
+sudo bm-ols wp example.com db-update --yes
+sudo bm-ols wp-search example.com old.example new.example
+# Khi đã kiểm tra dry-run và backup, thêm --apply nếu thực sự muốn sửa.
+```
+WordPress mới: tự tạo account Linux và docroot đúng owner, DB riêng và wp-config.php (mode phù hợp); đăng ký, `wp DOMAIN download --yes` vào thư mục trống, `wp-install DOMAIN EMAIL USER "Tên website" --yes` (nhập mật khẩu admin qua prompt). `draft-vhost DOMAIN` sinh cấu hình tham khảo, KHÔNG tự thêm config vào OLS. Admin phải cấu hình LSAPI/suEXEC, tạo listener HTTP/HTTPS và map virtual host theo tài liệu OLS; kiểm tra `/usr/local/lsws/bin/openlitespeed -t` trước restart. Không dùng một user chung cho các website.
+`unregister DOMAIN --yes` chỉ xóa bản ghi, không xóa dữ liệu thực.
+
+## 4. Database / SSL / service
+Tạo file client riêng do root sở hữu mode 600. Không chèn mật khẩu vào command line, không dùng user root DB nếu không có quyền.
+```ini
+[client]
+user=YOUR_AUTHORIZED_DB_ADMIN
+password=YOUR_EXISTING_SECRET
+socket=/var/lib/mysql/mysql.sock
+```
+Đường socket phải xác minh thực tế. Dùng `sudo bm-ols database /root/bm-db.cnf list`, `sizes`, `create --db site_db --yes`; create chỉ tạo schema, phải thiết lập DB user/grants riêng qua công cụ MariaDB. Không lưu credential DB trong SQLite.
+```bash
+sudo bm-ols ssl example.com issue --email admin@example.com --yes
+sudo bm-ols ssl example.com inspect
+sudo bm-ols ssl example.com renew-test
+sudo bm-ols service lsws status
+sudo bm-ols log ols-error --lines 100
+```
+Certbot webroot cần domain DNS chính xác, HTTP challenge 80 public, file challenge được OLS phục vụ. Không tự gắn chứng chỉ vào OLS, không tự reload sau renewal. Chưa live test ACME.
+
+## 5. Backup, checkpoint, restore
+Xem [BACKUP_SERVER.md](docs/BACKUP_SERVER.md). Hai bản backup files và DB riêng; không phải transaction nhất quán giữa code và DB. Tắt ghi hoặc maintenance trong cửa sổ bảo trì nếu cần consistency. Dùng kiểm tra dung lượng trước. Tar không đi qua mount point, không follow symlink; filter data khi staging restore. File backup/manifest private. SHA256 giúp phát hiện hỏng, không thay thế chữ ký.
+```bash
+sudo bm-ols backups
+sudo bm-ols restore-stage BACKUP_ID /root/restore-review-01
+sudo bm-ols checkpoint
+sudo bm-ols rollback CHECKPOINT_ID --yes
+```
+Checkpoint chỉ SQLite registry; rollback giữ lịch sử audit và index backup. Không rollback code website, database, OLS, SSL, MariaDB. Restore chỉ staging, không sửa thư mục live. Cần admin thực hiện site import/cutover sau kiểm tra.
+
+## 6. Web panel tùy chọn (read-only)
+Không mở port 8765 ra Internet. Chạy dưới tài khoản không có sudo riêng, không cho đọc /var/lib/bm-ols. Snapshot chứa hostname, domain, số liệu resource và audit loại thao tác, không chứa path, DB password hay log full. Snapshot đọc được bởi local user nếu tạo mode 644: không dùng trên shared server nếu thông tin nhạy cảm, giới hạn parent bằng group ACL phù hợp.
+```bash
+# root:
+install -d -m 0755 /var/lib/bm-panel
+bm-ols publish-panel /var/lib/bm-panel/snapshot.json
+# tạo account không sudo, nếu chưa có (thực hiện có chủ đích):
+# useradd --system --create-home --shell /bin/bash bm-panel
+# sudo -u bm-panel -H bash
+# dưới account không root:
+python3.12 -m venv ~/bm-panel-env
+~/bm-panel-env/bin/pip install fastapi==0.115.12 uvicorn==0.34.3
+export BM_PANEL_SNAPSHOT=/var/lib/bm-panel/snapshot.json
+read -rsp 'Token dài ngẫu nhiên >=32 ký tự: ' BM_PANEL_TOKEN; echo
+export BM_PANEL_TOKEN
+export PYTHONPATH=/opt/bm-ols/current
+~/bm-panel-env/bin/python -m bmols.api
+```
+Sinh token ngẫu nhiên bằng `openssl rand -hex 32` và lưu ở nơi an toàn. Không lưu token vào repo/URL. Panel bind localhost; từ máy quản trị mở tunnel:
+```bash
+ssh -N -L 8765:127.0.0.1:8765 YOUR_SSH_USER@YOUR_SERVER
+```
+Browser mở http://127.0.0.1:8765, nhập token. Dữ liệu demo được gắn nhãn, không phải VPS. Cập nhật snapshot thủ công qua SSH; không realtime. Có thể dùng root cron riêng để publish snapshot nếu muốn, không tự tạo lịch. Dừng panel bằng Ctrl+C. Frontend production đã build sẵn. Muốn tự build: `cd web && npm ci && npm run build`.
+
+## 7. GitHub Releases và rollback manager
+Repo do anh sở hữu, upload toàn bộ thư mục source (không upload state/backup/pw). Workflow tag build test và tạo draft release. Chưa push repo nào. Workflow và update chưa thử trên GitHub thật. Sau khi duyệt draft, upload ZIP và SHA256; tải ZIP trên server qua release chính thức của anh. Verify SHA256 nhận độc lập trước chạy:
+```bash
+bash update.sh /root/NEW_RELEASE.zip EXPECTED_64_HEX_SHA256
+bash repair.sh --check
+# Chỉ khi muốn rollback mã BM:
+bash repair.sh --rollback-release
+```
+Update phiên bản mới cần sửa version của source/installer và không ghi đè release hiện hữu. Không dùng checksum từ cùng nguồn không tin cậy như một chữ ký; chưa có ký số release/cơ chế auto-update. Mã cài đặt chỉ thay /opt/bm-ols và /usr/local/bin/bm-ols, state riêng.
+
+## 8. Kiểm thử và license
+- docs/MA_TRAN_318_V2.csv: đủ 318 dòng; phân loại trạng thái.
+- docs/QA_REPORT.md: phạm vi kiểm thử, giới hạn, việc tiếp theo.
+- docs/TEST_LOG.txt, docs/TUI_TEST.txt, docs/BROWSER_TEST.txt: dấu vết thử.
+- LICENSE, THIRD_PARTY_NOTICES.md, licenses/: giấy phép.
+- Mã nguồn nghiệp vụ và UI tự viết, không dùng code Core/User WPTangToc.

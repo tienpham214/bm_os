@@ -1,0 +1,1 @@
+PASS: browser login, bad token, demo, navigation, search, real snapshot, refresh, mobile width; no JS errors
