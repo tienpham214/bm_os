@@ -33,6 +33,7 @@ BM-OLS stack installer
 - OpenLiteSpeed: ${OLS_VERSION}
 - PHP: 8.3 (lsphp83) + WordPress extensions
 - MariaDB: ${MARIADB_SERIES}
+- Repositories: LiteSpeed, MariaDB, EPEL, Remi-safe (runtime libraries for lsphp83)
 - WP-CLI: /usr/local/bin/wp
 - Services: lsws, mariadb
 - DB admin file: /root/bm-db.cnf (mode 600, local root socket)
@@ -40,7 +41,7 @@ EOF
 
 if [[ "$dry" = 1 ]]; then
   echo "Dry run only. No changes made."
-  echo "Will add LiteSpeed and MariaDB official repositories, install packages, start services."
+  echo "Will add EPEL, Remi-safe, LiteSpeed and MariaDB repositories, install packages, start services."
   echo "Will not change firewall, SSH, kernel, existing websites or OLS vhost configurations."
   exit 0
 fi
@@ -68,9 +69,14 @@ curl -fsSL https://rpms.litespeedtech.com/centos/RPM-GPG-KEY-litespeed -o "$tmp/
 curl -fsSL https://rpms.litespeedtech.com/centos/RPM-GPG-KEY-litespeed2025 -o "$tmp/ls-new.key"
 cat "$tmp/ls-old.key" "$tmp/ls-new.key" > /etc/pki/rpm-gpg/RPM-GPG-KEY-litespeed-all
 curl -fsSL https://supplychain.mariadb.com/MariaDB-Server-GPG-KEY -o /etc/pki/rpm-gpg/MariaDB-Server-GPG-KEY
-chmod 0644 /etc/pki/rpm-gpg/RPM-GPG-KEY-litespeed-all /etc/pki/rpm-gpg/MariaDB-Server-GPG-KEY
+for k in 2021 2025 2026; do
+  curl -fsSL "https://rpms.remirepo.net/RPM-GPG-KEY-remi${k}" -o "$tmp/remi${k}.key"
+done
+cat "$tmp/remi2021.key" "$tmp/remi2025.key" "$tmp/remi2026.key" > /etc/pki/rpm-gpg/RPM-GPG-KEY-remi-bm-ols
+chmod 0644 /etc/pki/rpm-gpg/RPM-GPG-KEY-litespeed-all /etc/pki/rpm-gpg/MariaDB-Server-GPG-KEY /etc/pki/rpm-gpg/RPM-GPG-KEY-remi-bm-ols
 rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-litespeed-all
 rpm --import /etc/pki/rpm-gpg/MariaDB-Server-GPG-KEY
+rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-remi-bm-ols
 
 cat > /etc/yum.repos.d/bm-ols-litespeed.repo <<'EOF'
 [litespeed]
@@ -91,6 +97,19 @@ gpgcheck=1
 module_hotfixes=1
 gpgkey=file:///etc/pki/rpm-gpg/MariaDB-Server-GPG-KEY
 EOF
+
+cat > /etc/yum.repos.d/bm-ols-remi-safe.repo <<'EOF'
+[remi-safe]
+name=Safe Remi's RPM repository for AlmaLinux 9 - $basearch
+baseurl=https://rpms.remirepo.net/enterprise/9/safe/$basearch/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=0
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-remi-bm-ols
+EOF
+
+echo "Installing EPEL..."
+dnf -y install epel-release
 
 echo "Installing OpenLiteSpeed and lsphp83..."
 dnf -y --refresh install \

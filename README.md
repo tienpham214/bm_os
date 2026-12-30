@@ -30,7 +30,7 @@ Hoặc chỉ cài stack:
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/stack-install.sh) --yes
 ```
-Script dùng repo chính thức LiteSpeed và MariaDB, không dùng mã WPTangToc. Nó cài OpenLiteSpeed 1.9.6, lsphp83 kèm extension WordPress, MariaDB 10.11 và WP-CLI. Script cũng tạo `/root/bm-db.cnf` mode 600 cho admin DB local, rồi bật `lsws` và `mariadb`. Script không đổi firewall, SSH, kernel, website hoặc vhost OLS hiện có. Chưa kiểm thử trên AlmaLinux 9 thật.
+Script dùng repo LiteSpeed, MariaDB, EPEL và Remi-safe (thư viện PHP), không dùng mã WPTangToc. Nó cài OpenLiteSpeed 1.9.6, lsphp83 kèm extension WordPress, MariaDB 10.11 và WP-CLI. Script cũng tạo `/root/bm-db.cnf` mode 600 cho admin DB local, rồi bật `lsws` và `mariadb`. Script không đổi firewall, SSH, kernel, website hoặc vhost OLS hiện có. Chưa kiểm thử trên AlmaLinux 9 thật.
 
 ## 3. Quản lý website
 Kiểm tra docroot/owner thật trong OLS (không giả định /home/domain/html):
