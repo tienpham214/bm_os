@@ -1,5 +1,5 @@
 # BM-OLS Manager Pro V2.0 · Independent Edition
-**2.0.0-rc.2 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
+**2.0.0-rc.3 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
 
 BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật bên ngoài. Mã do TienPV viết lại; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
 
@@ -60,6 +60,10 @@ Lệnh tự tạo Linux user riêng, docroot `/home/USER/public_html`, database 
 
 Vẫn dùng được các lệnh nâng cao: `register`, `wp DOMAIN download --yes` (chạy với owner site), `wp-install`, `draft-vhost`, `create-vhost DOMAIN`. `draft-vhost` chỉ sinh cấu hình tham khảo; `create-vhost` mới ghi cấu hình vào OLS. Không dùng một user chung cho các website.
 `unregister DOMAIN --yes` chỉ xóa bản ghi, không xóa dữ liệu thực.
+
+## 3.1 Menu quản trị (32 mục)
+`sudo bm-ols menu` có 32 mục: thông tin server; danh sách, chi tiết, kiểm tra HTTP và xóa website; tạo website WordPress hoặc HTML/PHP; quản lý WordPress (plugin, mật khẩu admin, ngôn ngữ, cập nhật, cache, bảo trì, debug, cron, salts, tối ưu DB, tìm-thay URL); vhost OLS (danh sách, kiểm tra cấu hình, tạo vhost, đăng ký site có sẵn); SSL (cấp, danh sách, xem/gia hạn); database (danh sách, dung lượng, tạo, đổi mật khẩu DB của site); backup (files, DB, staging); transfer (Rsync/Restic/SFTP); dịch vụ OLS/MariaDB; log OLS, website, journal; chẩn đoán hệ thống; checkpoint/rollback; web panel snapshot.
+Xóa website mặc định chỉ gỡ vhost và bỏ đăng ký; muốn xóa file hoặc database phải xác nhận riêng. Lệnh CLI mới: `site-info`, `site-check`, `site-static`, `site-delete`, `site-log`, `wp-plugin`, `wp-passwd`, `wp-lang`, `db-passwd`, `cert-list`, `vhost-list`, `ols-test`, `diagnose`, `journal`, `server-info`.
 
 ## 4. Database / SSL / service
 Tạo file client riêng do root sở hữu mode 600. Không chèn mật khẩu vào command line, không dùng user root DB nếu không có quyền.

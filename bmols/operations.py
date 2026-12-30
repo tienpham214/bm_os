@@ -424,3 +424,4 @@ def wp_site_create(m,d,*,title=None,email=None,admin_user="admin",admin_password
     vh=create_vhost(m,d)
     m.event("wp-site-create",d)
     return {"domain":d,"url":"http://"+d,"docroot":str(docroot),"linux_user":u.pw_name,"database":db["database"],"db_user":db["user"],"db_password":db["password"],"admin_user":admin_user,"admin_password":admin_password if not installed else "(giữ mật khẩu đã đặt trước đó)","vhost_config":str(vh),"next":"Trỏ DNS về IP server và mở TCP 80 nếu firewall ngoài chặn. Đăng nhập http://"+d+"/wp-admin"}
+
