@@ -36,3 +36,14 @@ test_wp_search_preview_mock (test_core.Core.test_wp_search_preview_mock) ... ok
 Ran 31 tests in 0.413s
 
 OK
+
+=== 2026-12-30 2.0.0-rc.4 (Windows simulation, Python 3.13) ===
+Command: python -m unittest tests.test_menu_sim tests.test_cli_sim tests.test_more_sim
+Result: Ran 48 tests in ~4.0s - OK
+Covered:
+- Menu choice normalization: '1' == '01', '0' == '00', invalid input re-asked.
+- All 41 main items, 30 WordPress items, 5 transfer items dispatch to real handlers (system operations mocked).
+- All CLI subcommands parse and call the expected adapter; write commands refuse without --yes.
+- Validation tests for new adapters (version/slug/URL/SQL/DB names), mu-plugin toggles, base64 scan, backup delete, log clear, site check all.
+Bug fixed: WP menu items 04-08 called op.wp_plugin (missing) -> ex.wp_plugin.
+Not covered: real AlmaLinux 9, OpenLiteSpeed, MariaDB, WP-CLI, certbot, SSH remote.

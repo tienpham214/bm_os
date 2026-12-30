@@ -41,3 +41,9 @@ Mỗi dòng trong CSV có ID, nhóm, nhãn, trạng thái, lệnh và giới h�
 3. Test remote rsync/SFTP/Restic, xác minh hash từ đích, restore code+DB, kiểm tra RPO/RTO và dung lượng. Kiểm tra SSH key/ACL và quota.
 4. Giới hạn tài nguyên/cron không chạy đồng thời; test peak RAM, I/O 1TB.
 5. Thực hiện vhost self-service, HTTPS binding, quản lý user/grants, live restore có rollback, scheduler, quy trình release ký độc lập. Hoàn thiện ma trận theo từng tính năng trước khi quảng bá parity.
+## Cập nhật 2.0.0-rc.4 (30/12/2026)
+- Thêm lệnh `tienpv` mở menu; menu nhận số ngắn (`1` thay vì `01`), `0` để quay lại.
+- Sửa lỗi menu WordPress mục 04-08 gọi nhầm `op.wp_plugin` (không tồn tại) sang `ex.wp_plugin`.
+- Thêm 9 mục menu chính (33-41) và 11 mục WordPress (20-30): cập nhật toàn bộ, hạ cấp core/plugin, cài lại core, đổi home/siteurl, Heartbeat, xóa comment spam, DB Unix socket, giới hạn RAM, quét base64, XML-RPC, kiểm tra tất cả site, xóa DB, tài khoản DB, tối ưu/sửa chữa DB ALL, chạy SQL, xóa backup, xóa log, tail -f log.
+- Kiểm thử giả lập trên Windows: 48/48 test PASS (tests/test_menu_sim.py, tests/test_cli_sim.py, tests/test_more_sim.py); các thao tác hệ thống được mock. Chưa chạy trên AlmaLinux/OLS/MariaDB/WP-CLI thật.
+- Ma trận 318 mục hiện tại: 217 chưa triển khai, 44 một phần, 46 adapter chưa kiểm thử tích hợp, 11 kiểm thử cục bộ. Chưa đủ 318 tính năng.

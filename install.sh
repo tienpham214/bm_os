@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-version=2.0.0-rc.3
+version=2.0.0-rc.4
 prefix=/opt/bm-ols
 dry=0
 for arg in "$@"; do
@@ -20,8 +20,8 @@ install -d -m 0755 "$prefix" "$prefix/releases"
 install -d -m 0700 /var/lib/bm-ols
 exec 9>"$prefix/.install.lock"; flock -n 9 || { echo "Another install in progress";exit 1; }
 dest="$prefix/releases/$version"
-for bin in /usr/bin/bm-ols /usr/local/bin/bm-ols; do
-  [[ ! -e "$bin" && ! -L "$bin" || -L "$bin" && "$(readlink "$bin")" = "$prefix/launcher" ]] || { echo "Existing bm-ols binary at $bin; refusing overwrite"; exit 1; }
+for bin in /usr/bin/bm-ols /usr/local/bin/bm-ols /usr/bin/tienpv /usr/local/bin/tienpv; do
+  [[ ! -e "$bin" && ! -L "$bin" || -L "$bin" && "$(readlink "$bin")" = "$prefix/launcher" ]] || { echo "Existing command at $bin; refusing overwrite"; exit 1; }
 done
 if [[ -e "$dest" ]]; then
   [[ -f "$dest/bmols/cli.py" ]] || { echo "Existing release is incomplete; remove $dest or use a new release."; exit 1; }
@@ -56,6 +56,8 @@ chmod 0755 "$prefix/.launcher.$$";mv -Tf "$prefix/.launcher.$$" "$prefix/launche
 ln -s "releases/$version" "$prefix/.current.$$";mv -Tf "$prefix/.current.$$" "$prefix/current"
 ln -sfn "$prefix/launcher" /usr/bin/bm-ols
 ln -sfn "$prefix/launcher" /usr/local/bin/bm-ols
+ln -sfn "$prefix/launcher" /usr/bin/tienpv
+ln -sfn "$prefix/launcher" /usr/local/bin/tienpv
 trap - EXIT
 bm-ols --version
-echo "Installed. Run bm-ols adopt. Optional Rich: install in a dedicated venv; see README."
+echo "Installed. Run 'tienpv' to open the menu, or 'bm-ols adopt'. Optional Rich: install in a dedicated venv; see README."

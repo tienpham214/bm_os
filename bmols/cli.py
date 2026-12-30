@@ -4,6 +4,7 @@ from . import __version__
 from .core import Manager, BMError, system
 from . import operations as op
 from . import extra as ex
+from . import more as mo
 
 ERRORS = (BMError, OSError, sqlite3.Error, ValueError, KeyError)
 
@@ -140,6 +141,15 @@ MAIN_ITEMS=[
  ("30","Chẩn đoán hệ thống"),
  ("31","Checkpoint / rollback"),
  ("32","Web panel snapshot"),
+ ("33","Kiểm tra tất cả website"),
+ ("34","DB: xóa database"),
+ ("35","DB: tài khoản database"),
+ ("36","DB: tối ưu database ALL"),
+ ("37","DB: sửa chữa database ALL"),
+ ("38","DB: chạy SQL"),
+ ("39","Backup: xóa file backup"),
+ ("40","Log: xóa log"),
+ ("41","Log: xem realtime (tail -f)"),
 ]
 
 WP_ITEMS=[
@@ -162,6 +172,17 @@ WP_ITEMS=[
  ("17","Bật/tắt WP-Cron"),
  ("18","Làm mới muối (salts)"),
  ("19","Tối ưu database"),
+ ("20","Cập nhật toàn bộ WP"),
+ ("21","Hạ cấp WordPress core"),
+ ("22","Hạ cấp plugin"),
+ ("23","Cài lại WordPress core"),
+ ("24","Cập nhật home/siteurl"),
+ ("25","Tối ưu Heartbeat API"),
+ ("26","Xóa bình luận spam"),
+ ("27","DB: Unix socket"),
+ ("28","Giới hạn RAM WordPress"),
+ ("29","Quét code base64/mã hóa"),
+ ("30","Bật/tắt XML-RPC"),
 ]
 
 TRANSFER_ITEMS=[
@@ -173,6 +194,26 @@ TRANSFER_ITEMS=[
 ]
 
 def _pause(c): c.ask("Enter để tiếp tục",default="")
+
+def _norm_code(raw, codes):
+    v=str(raw).strip()
+    if not v: v="00"
+    if v.isdigit():
+        n=int(v)
+        for code in codes:
+            if code.isdigit() and int(code)==n: return code
+    if v in codes: return v
+    if v.lower() in ("q","quit","exit","thoat","thoát"): return "00" if "00" in codes else None
+    return None
+
+def _choose(c, prompt, items, default="00"):
+    codes=[x[0] for x in items]
+    if "00" not in codes: codes=codes+["00"]
+    while True:
+        raw=c.ask(prompt, default=default)
+        ch=_norm_code(raw, codes)
+        if ch is not None: return ch
+        c.print("Lựa chọn không hợp lệ. Nhập số trong menu (ví dụ 1 hoặc 01), 0 để quay lại.")
 def _ask_text(c,prompt,default=""):
     while True:
         v=c.ask(prompt,default=default).strip()
@@ -186,9 +227,13 @@ def _pick_site(m,c):
     if not rows:
         c.print("Chưa có website nào. Hãy tạo website ở mục 03 hoặc 04."); return None
     if len(rows)==1: return rows[0]["domain"]
-    c.show([{"domain":r["domain"],"owner":r["owner"],"docroot":r["path"]} for r in rows])
+    c.show([{"#":i,"domain":r["domain"],"owner":r["owner"],"docroot":r["path"]} for i,r in enumerate(rows,1)])
     while True:
-        d=c.ask("Domain (trống = "+rows[0]["domain"]+")",default=rows[0]["domain"]).strip().lower()
+        d=c.ask("Domain hoặc số thứ tự (trống = "+rows[0]["domain"]+")",default=rows[0]["domain"]).strip().lower()
+        if d in ("0","q","quit","exit"): return None
+        if d.isdigit():
+            if 1<=int(d)<=len(rows): return rows[int(d)-1]["domain"]
+            c.print("Số thứ tự không hợp lệ (1-"+str(len(rows))+")."); continue
         if d: return d
 def _pick_backup(m,c):
     rows=m.rows("backups")
@@ -242,7 +287,7 @@ def menu_wp(m,c):
     if not d: return
     while True:
         c.options("WORDPRESS · "+d,WP_ITEMS,2)
-        ch=c.ask("Chọn",choices=[x[0] for x in WP_ITEMS]+["00"],default="00")
+        ch=_choose(c,"Chọn (vd 1)",WP_ITEMS)
         if ch=="00": return
         try:
             if ch=="01":
@@ -255,11 +300,11 @@ def menu_wp(m,c):
             elif ch=="03":
                 a=c.ask("Cập nhật",choices=["core-update","plugins-update","themes-update","db-update"],default="core-update")
                 if c.confirm("Cập nhật "+a+" cho "+d+"?"): c.show(op.wp_action(m,d,a,True))
-            elif ch=="04": c.print(op.wp_plugin(m,d,"list"))
+            elif ch=="04": c.print(ex.wp_plugin(m,d,"list"))
             elif ch in ("05","06","07","08"):
                 act={"05":"install","06":"activate","07":"deactivate","08":"delete"}[ch]
                 slug=_ask_text(c,"Slug plugin (vd: akismet, litespeed-cache)")
-                if c.confirm(act+" plugin "+slug+"?"): c.print(op.wp_plugin(m,d,act,slug))
+                if c.confirm(act+" plugin "+slug+"?"): c.print(ex.wp_plugin(m,d,act,slug))
             elif ch=="09": c.show(ex.wp_reset_password(m,d))
             elif ch=="10":
                 loc=_ask_text(c,"Mã ngôn ngữ (vd: vi, en_US)")
@@ -278,6 +323,32 @@ def menu_wp(m,c):
                 if c.confirm("Làm mới salts?"): c.print(op.wp_action(m,d,"salt",True))
             elif ch=="19":
                 if c.confirm("Tối ưu database?"): c.print(op.wp_action(m,d,"db-optimize",True))
+            elif ch=="20":
+                if c.confirm("Cập nhật core, plugin, theme và DB cho "+d+"?"): c.show(mo.wp_update_all(m,d))
+            elif ch=="21":
+                v=_ask_text(c,"Phiên bản core (vd 6.7.2)")
+                if c.confirm("Hạ cấp core "+d+" về "+v+"?"): c.show(mo.wp_downgrade_core(m,d,v))
+            elif ch=="22":
+                slug=_ask_text(c,"Slug plugin"); v=_ask_text(c,"Phiên bản plugin (vd 1.2.3)")
+                if c.confirm("Hạ cấp plugin "+slug+" về "+v+"?"): c.show(mo.wp_downgrade_plugin(m,d,slug,v))
+            elif ch=="23":
+                if c.confirm("Tải lại và ghi đè core WordPress (giữ wp-config.php, wp-content)?"): c.show(mo.wp_reinstall_core(m,d))
+            elif ch=="24":
+                url=_ask_text(c,"URL mới (vd https://example.com)")
+                if c.confirm("Đổi home/siteurl của "+d+" sang "+url+"?"): c.show(mo.wp_set_url(m,d,url))
+            elif ch in ("25","27","30"):
+                on=c.ask("Bật hay tắt",choices=["on","off"],default="on")
+                label={"25":"Heartbeat API","27":"Unix socket DB","30":"XML-RPC"}[ch]
+                if c.confirm("Chuyển "+label+" "+on+" cho "+d+"?"):
+                    fn={"25":mo.wp_heartbeat,"27":mo.wp_db_socket,"30":mo.wp_xmlrpc}[ch]
+                    c.show(fn(m,d,on))
+            elif ch=="26":
+                if c.confirm("Xóa toàn bộ bình luận spam của "+d+"?"): c.show(mo.wp_delete_spam(m,d))
+            elif ch=="28":
+                size=_ask_text(c,"Giới hạn RAM (vd 256M)")
+                if c.confirm("Đặt WP_MEMORY_LIMIT="+size+" cho "+d+"?"): c.show(mo.wp_memory_limit(m,d,size))
+            elif ch=="29":
+                c.show(mo.wp_base64_scan(m,d))
         except ERRORS as e: c.print("Lỗi: "+str(e))
         _pause(c)
 
@@ -335,7 +406,7 @@ def h_restore_stage(m,c):
 def menu_transfer(m,c):
     while True:
         c.options("TRANSFER",TRANSFER_ITEMS,1)
-        ch=c.ask("Chọn",choices=[x[0] for x in TRANSFER_ITEMS]+["00"],default="00")
+        ch=_choose(c,"Chọn (vd 1)",TRANSFER_ITEMS)
         if ch=="00": return
         try:
             if ch=="01":
@@ -389,6 +460,41 @@ def h_panel(m,c):
     dest=c.ask("File snapshot",default="/root/bm-ols-panel.json").strip()
     if not c.confirm("Ghi snapshot vào "+dest+"?"): return
     c.print("Đã ghi: "+ex.publish_panel(m,dest))
+def h_sites_check_all(m,c):
+    if not c.confirm("Kiểm tra HTTP tất cả website?"): return
+    c.show(mo.sites_check_all(m))
+def h_db_drop(m,c):
+    defaults=_defaults(c); db=_ask_text(c,"Tên database cần xóa")
+    if not c.confirm("XÓA VĨNH VIỄN database "+db+" (không thể hoàn tác)?"): return
+    c.show(mo.db_drop(m,defaults,db))
+def h_db_users(m,c):
+    defaults=_defaults(c); c.show(mo.db_users(defaults))
+def h_db_opt_all(m,c):
+    if not c.confirm("Tối ưu database của tất cả website WordPress?"): return
+    c.show(mo.db_optimize_all(m))
+def h_db_repair_all(m,c):
+    if not c.confirm("Sửa chữa database của tất cả website WordPress?"): return
+    c.show(mo.db_repair_all(m))
+def h_db_exec(m,c):
+    defaults=_defaults(c); sql=_ask_text(c,"Câu lệnh SQL")
+    if not c.confirm("Thực thi SQL trên MariaDB?"): return
+    c.show(mo.db_exec(m,defaults,sql))
+def h_backup_delete(m,c):
+    bid=_pick_backup(m,c)
+    if not c.confirm("Xóa file backup "+bid+" (không thể hoàn tác)?"): return
+    c.show(mo.delete_backup(m,bid))
+def h_log_clear(m,c):
+    which=c.ask("Log OLS",choices=["ols-error","ols-access"],default="ols-error")
+    if not c.confirm("Xóa (truncate) log "+which+"?"): return
+    c.show(mo.truncate_log(which))
+def h_log_follow(m,c):
+    d=_pick_site(m,c)
+    if not d: return
+    kind=c.ask("Loại log",choices=["error","access"],default="access")
+    lines=_ask_lines(c)
+    c.print("Đang theo dõi log (Ctrl+C để dừng)...")
+    try: mo.site_log_follow(m,d,kind,lines)
+    except KeyboardInterrupt: c.print("Đã dừng theo dõi.")
 
 MAIN_ACTIONS={
  "01":h_server,"02":h_sites,"03":h_create_wp,"04":h_create_static,"05":h_info,"06":h_check,"07":h_delete,
@@ -396,14 +502,16 @@ MAIN_ACTIONS={
  "14":h_ssl_issue,"15":h_ssl_list,"16":h_ssl_manage,"17":h_db_list,"18":h_db_create,"19":h_db_pass,
  "20":h_backups,"21":h_backup_files,"22":h_backup_db,"23":h_restore_stage,"24":menu_transfer,
  "25":h_service_status,"26":h_service,"27":h_log_ols,"28":h_log_site,"29":h_log_journal,
- "30":h_diagnose,"31":h_checkpoint,"32":h_panel,
+ "30":h_diagnose,"31":h_checkpoint,"32":h_panel,"33":h_sites_check_all,
+ "34":h_db_drop,"35":h_db_users,"36":h_db_opt_all,"37":h_db_repair_all,"38":h_db_exec,
+ "39":h_backup_delete,"40":h_log_clear,"41":h_log_follow,
 }
 
 def _menu(m,c):
     while True:
         c.header(system())
         c.options("MENU CHÍNH",MAIN_ITEMS,2)
-        ch=c.ask("Chọn",choices=[x[0] for x in MAIN_ITEMS]+["00"],default="00")
+        ch=_choose(c,"Chọn (vd 1)",MAIN_ITEMS)
         if ch=="00": return
         try:
             MAIN_ACTIONS[ch](m,c)
@@ -424,7 +532,25 @@ def parser():
         q=s.add_parser(n)
         for a in args:q.add_argument(a)
         return q
-    for n in ["status","adopt","sites","backups","events","checkpoint","menu","cert-list","vhost-list","ols-test","diagnose","server-info"]:cmd(n)
+    for n in ["status","adopt","sites","backups","events","checkpoint","menu","cert-list","vhost-list","ols-test","diagnose","server-info","site-check-all","db-optimize-all","db-repair-all"]:cmd(n)
+    q=cmd("db-users");q.add_argument("--defaults",default="/root/bm-db.cnf")
+    q=cmd("db-drop","database");q.add_argument("--defaults",default="/root/bm-db.cnf");q.add_argument("--yes",action="store_true")
+    q=cmd("db-exec","sql");q.add_argument("--defaults",default="/root/bm-db.cnf");q.add_argument("--yes",action="store_true")
+    q=cmd("backup-delete","id");q.add_argument("--yes",action="store_true")
+    q=cmd("log-clear","which");q.add_argument("--yes",action="store_true")
+    q=cmd("site-log-clear","domain","kind");q.add_argument("--yes",action="store_true")
+    q=cmd("site-log-follow","domain","kind");q.add_argument("--lines",type=int,default=50)
+    q=cmd("wp-update-all","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-downgrade-core","domain","version");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-downgrade-plugin","domain","slug","version");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-reinstall-core","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-url","domain","url");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-heartbeat","domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-xmlrpc","domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-spam","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-socket","domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("wp-memory","domain","size");q.add_argument("--yes",action="store_true")
+    cmd("wp-scan-base64","domain")
     cmd("register","domain","path","owner")
     cmd("unregister","domain").add_argument("--yes",action="store_true")
     cmd("draft-vhost","domain")
@@ -510,6 +636,52 @@ def main():
         elif c=="diagnose":v=ex.diagnose(m)
         elif c=="server-info":v=ex.server_info(m)
         elif c=="journal":v=ex.journal(a.unit,a.lines)
+        elif c=="site-check-all":v=mo.sites_check_all(m)
+        elif c=="db-users":v=mo.db_users(a.defaults)
+        elif c=="db-optimize-all":v=mo.db_optimize_all(m)
+        elif c=="db-repair-all":v=mo.db_repair_all(m)
+        elif c=="db-drop":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.db_drop(m,a.defaults,a.database)
+        elif c=="db-exec":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.db_exec(m,a.defaults,a.sql)
+        elif c=="backup-delete":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.delete_backup(m,a.id)
+        elif c=="log-clear":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.truncate_log(a.which)
+        elif c=="site-log-clear":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.clear_site_log(m,a.domain,a.kind)
+        elif c=="site-log-follow":v=mo.site_log_follow(m,a.domain,a.kind,a.lines)
+        elif c=="wp-update-all":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_update_all(m,a.domain)
+        elif c=="wp-downgrade-core":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_downgrade_core(m,a.domain,a.version)
+        elif c=="wp-downgrade-plugin":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_downgrade_plugin(m,a.domain,a.slug,a.version)
+        elif c=="wp-reinstall-core":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_reinstall_core(m,a.domain)
+        elif c=="wp-url":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_set_url(m,a.domain,a.url)
+        elif c in ("wp-heartbeat","wp-xmlrpc","wp-socket"):
+            if not a.yes:raise BMError("Cần --yes.")
+            fn={"wp-heartbeat":mo.wp_heartbeat,"wp-xmlrpc":mo.wp_xmlrpc,"wp-socket":mo.wp_db_socket}[c]
+            v=fn(m,a.domain,a.action)
+        elif c=="wp-spam":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_delete_spam(m,a.domain)
+        elif c=="wp-memory":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=mo.wp_memory_limit(m,a.domain,a.size)
+        elif c=="wp-scan-base64":v=mo.wp_base64_scan(m,a.domain)
         elif c=="wp-install":
             if not a.yes:raise BMError("Cần --yes.")
             v=op.wp_install(m,a.domain,a.email,a.user,a.title)
@@ -542,5 +714,6 @@ def main():
         if v is not None:render(v)
         return 0
     except (BMError,OSError,sqlite3.Error,ValueError,KeyError) as e:print("BM-OLS: "+str(e),file=sys.stderr);return 1
+    except EOFError:return 0
     except KeyboardInterrupt:return 130
 if __name__=="__main__":raise SystemExit(main())

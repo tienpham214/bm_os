@@ -1,5 +1,5 @@
 # BM-OLS Manager Pro V2.0 · Independent Edition
-**2.0.0-rc.3 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
+**2.0.0-rc.4 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
 
 BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật bên ngoài. Mã do TienPV viết lại; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
 
@@ -14,9 +14,10 @@ BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScri
 ## 2. Cài nhanh (một lệnh)
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/bootstrap.sh)
+tienpv
 sudo bm-ols adopt
 ```
-Chạy với `--dry-run` để kiểm tra trước:
+Gõ `tienpv` để mở menu quản trị. Chạy với `--dry-run` để kiểm tra trước:
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/bootstrap.sh) --dry-run
 ```
@@ -30,7 +31,7 @@ Hoặc chỉ cài stack:
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/tienpham214/bm_os/main/stack-install.sh) --yes
 ```
-Script dùng repo LiteSpeed, MariaDB, EPEL và Remi-safe (thư viện PHP), không dùng mã WPTangToc. Nó cài OpenLiteSpeed 1.9.6, lsphp83 kèm extension WordPress, MariaDB 10.11, WP-CLI và Rich cho menu. Script cũng tạo `/root/bm-db.cnf` mode 600 cho admin DB local, rồi bật `lsws` và `mariadb`. Script bỏ qua cảnh báo cấu hình OLS mức WARN và chỉ dừng khi có lỗi ERROR. Script không đổi firewall, SSH, kernel, website hoặc vhost OLS hiện có. Sau khi xong, nếu chạy trong SSH tương tác, script mở luôn menu `bm-ols menu`.
+Script dùng repo LiteSpeed, MariaDB, EPEL và Remi-safe (thư viện PHP), không dùng mã WPTangToc. Nó cài OpenLiteSpeed 1.9.6, lsphp83 kèm extension WordPress, MariaDB 10.11, WP-CLI và Rich cho menu. Script cũng tạo `/root/bm-db.cnf` mode 600 cho admin DB local, rồi bật `lsws` và `mariadb`. Script bỏ qua cảnh báo cấu hình OLS mức WARN và chỉ dừng khi có lỗi ERROR. Script không đổi firewall, SSH, kernel, website hoặc vhost OLS hiện có. Sau khi xong, nếu chạy trong SSH tương tác, script mở luôn menu (`tienpv`).
 
 ## 3. Quản lý website
 Kiểm tra docroot/owner thật trong OLS (không giả định /home/domain/html):
@@ -61,9 +62,9 @@ Lệnh tự tạo Linux user riêng, docroot `/home/USER/public_html`, database 
 Vẫn dùng được các lệnh nâng cao: `register`, `wp DOMAIN download --yes` (chạy với owner site), `wp-install`, `draft-vhost`, `create-vhost DOMAIN`. `draft-vhost` chỉ sinh cấu hình tham khảo; `create-vhost` mới ghi cấu hình vào OLS. Không dùng một user chung cho các website.
 `unregister DOMAIN --yes` chỉ xóa bản ghi, không xóa dữ liệu thực.
 
-## 3.1 Menu quản trị (32 mục)
-`sudo bm-ols menu` có 32 mục: thông tin server; danh sách, chi tiết, kiểm tra HTTP và xóa website; tạo website WordPress hoặc HTML/PHP; quản lý WordPress (plugin, mật khẩu admin, ngôn ngữ, cập nhật, cache, bảo trì, debug, cron, salts, tối ưu DB, tìm-thay URL); vhost OLS (danh sách, kiểm tra cấu hình, tạo vhost, đăng ký site có sẵn); SSL (cấp, danh sách, xem/gia hạn); database (danh sách, dung lượng, tạo, đổi mật khẩu DB của site); backup (files, DB, staging); transfer (Rsync/Restic/SFTP); dịch vụ OLS/MariaDB; log OLS, website, journal; chẩn đoán hệ thống; checkpoint/rollback; web panel snapshot.
-Xóa website mặc định chỉ gỡ vhost và bỏ đăng ký; muốn xóa file hoặc database phải xác nhận riêng. Lệnh CLI mới: `site-info`, `site-check`, `site-static`, `site-delete`, `site-log`, `wp-plugin`, `wp-passwd`, `wp-lang`, `db-passwd`, `cert-list`, `vhost-list`, `ols-test`, `diagnose`, `journal`, `server-info`.
+## 3.1 Menu quản trị (41 mục)
+Gõ `tienpv` (hoặc `sudo bm-ols menu`) để mở menu 41 mục; nhập số ngắn như `1` hoặc `01` đều được, `0` để quay lại: thông tin server; danh sách, chi tiết, kiểm tra HTTP và xóa website; tạo website WordPress hoặc HTML/PHP; quản lý WordPress (plugin, mật khẩu admin, ngôn ngữ, cập nhật, cache, bảo trì, debug, cron, salts, tối ưu DB, tìm-thay URL); vhost OLS (danh sách, kiểm tra cấu hình, tạo vhost, đăng ký site có sẵn); SSL (cấp, danh sách, xem/gia hạn); database (danh sách, dung lượng, tạo, đổi mật khẩu DB của site); backup (files, DB, staging); transfer (Rsync/Restic/SFTP); dịch vụ OLS/MariaDB; log OLS, website, journal; chẩn đoán hệ thống; checkpoint/rollback; web panel snapshot.
+Xóa website mặc định chỉ gỡ vhost và bỏ đăng ký; muốn xóa file hoặc database phải xác nhận riêng. Lệnh CLI mới: `site-info`, `site-check`, `site-static`, `site-delete`, `site-log`, `wp-plugin`, `wp-passwd`, `wp-lang`, `db-passwd`, `cert-list`, `vhost-list`, `ols-test`, `diagnose`, `journal`, `server-info`, `wp-update-all`, `wp-downgrade-core`, `wp-downgrade-plugin`, `wp-reinstall-core`, `wp-url`, `wp-heartbeat`, `wp-xmlrpc`, `wp-spam`, `wp-socket`, `wp-memory`, `wp-scan-base64`, `site-check-all`, `db-users`, `db-drop`, `db-exec`, `db-optimize-all`, `db-repair-all`, `backup-delete`, `log-clear`, `site-log-clear`, `site-log-follow`. Menu WordPress có 30 mục; menu chính có thêm kiểm tra tất cả website, xóa DB, tài khoản DB, tối ưu/sửa chữa DB ALL, chạy SQL, xóa backup, xóa log và xem log realtime.
 
 ## 4. Database / SSL / service
 Tạo file client riêng do root sở hữu mode 600. Không chèn mật khẩu vào command line, không dùng user root DB nếu không có quyền.

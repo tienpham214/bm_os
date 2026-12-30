@@ -37,7 +37,7 @@ bash install.sh "${install_args[@]}"
 if [[ "$with_stack" = 1 ]]; then
   bash stack-install.sh "${stack_args[@]}"
   if [[ "$dry" != 1 && -t 0 && -t 1 ]]; then
-    if [[ -x /usr/bin/bm-ols ]]; then exec /usr/bin/bm-ols menu; fi
+    if [[ -x /usr/bin/tienpv ]]; then exec /usr/bin/tienpv; fi
     exec bm-ols menu
   fi
 fi
