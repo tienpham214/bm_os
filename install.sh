@@ -30,7 +30,7 @@ if [[ -d "$DIR/web/dist" ]]; then mkdir "$stage/web";cp -a "$DIR/web/dist" "$sta
 find "$stage" -type l -print -quit | grep -q . && { echo "Unexpected symlink";exit 1; } || true
 chown -R root:root "$stage"; chmod -R go-w "$stage"; chmod 0755 "$stage" "$stage/bmols"; find "$stage" -type d -exec chmod 0755 {} +; find "$stage" -type f -exec chmod 0644 {} +
 "$py" -m compileall -q "$stage/bmols"
-PYTHONPATH="$stage" "$py" -P -m bmols.cli --version
+PYTHONPATH="$stage" "$py" -m bmols.cli --version
 # Optional Rich; no package installation on adopt path. Install explicitly afterward.
 mv "$stage" "$dest"
 if [[ -L "$prefix/current" ]]; then
@@ -42,8 +42,9 @@ cat > "$prefix/.launcher.$$" <<EOF
 set -eu
 export PYTHONPATH="$prefix/current"
 export PYTHONNOUSERSITE=1
-if [[ -x "$prefix/venv/bin/python" ]]; then exec "$prefix/venv/bin/python" -P -m bmols.cli "\$@"; fi
-exec "$py" -P -m bmols.cli "\$@"
+cd /
+if [[ -x "$prefix/venv/bin/python" ]]; then exec "$prefix/venv/bin/python" -m bmols.cli "\$@"; fi
+exec "$py" -m bmols.cli "\$@"
 EOF
 chmod 0755 "$prefix/.launcher.$$";mv -Tf "$prefix/.launcher.$$" "$prefix/launcher"
 ln -s "releases/$version" "$prefix/.current.$$";mv -Tf "$prefix/.current.$$" "$prefix/current"
