@@ -177,6 +177,12 @@ def _account(m,d,owner=None):
         except KeyError:raise BMError("Tài khoản Linux không tồn tại: "+owner)
         if u.pw_uid<1000:raise BMError("Tài khoản Linux phải có UID >= 1000.")
         return u
+    with m.connect() as c:row=c.execute("SELECT owner FROM sites WHERE domain=?",(domain(d),)).fetchone()
+    if row:
+        try:u=pwd.getpwnam(row["owner"])
+        except KeyError:raise BMError("Tài khoản Linux của site đã đăng ký không tồn tại: "+row["owner"])
+        if u.pw_uid<1000:raise BMError("Tài khoản Linux phải có UID >= 1000.")
+        return u
     base=_site_slug(d); cand=base; i=1
     with m.connect() as c:used={r["path"] for r in c.execute("SELECT path FROM sites")}
     while True:
@@ -238,30 +244,49 @@ def create_wp_db(m,d,defaults="/root/bm-db.cnf"):
     m.event("db-create",n)
     return {"database":n,"user":n,"password":pw,"host":"localhost"}
 
-def _listener_add_map(lines,d):
+def _parse_listeners(lines):
     blocks=[]
     for i,l in enumerate(lines):
-        m=re.match(r"^\s*listener\s+(\S+)\s*\{",l,re.I)
-        if m:
+        mm=re.match(r"^\s*listener\s+(\S+)\s*\{",l,re.I)
+        if mm:
             depth=0;end=None
             for j in range(i,len(lines)):
                 depth+=lines[j].count("{")-lines[j].count("}")
                 if depth<=0:end=j;break
-            if end is not None:blocks.append((m.group(1),i,end))
-    if not blocks:raise BMError("Không tìm thấy listener HTTP trong OLS config.")
-    chosen=None
-    for name,i,end in blocks:
-        if name.lower()=="default":chosen=(name,i,end);break
-    if not chosen:
-        for name,i,end in blocks:
+            if end is None:continue
             body="".join(lines[i:end+1])
-            if re.search(r"^\s*secure\s+0\b",body,re.I|re.M):chosen=(name,i,end);break
-    if not chosen:raise BMError("Không tìm thấy listener HTTP không SSL trong OLS config.")
-    name,i,end=chosen
-    for l in lines[i:end+1]:
-        m=re.match(r"^\s*map\s+\S+\s+(.+?)\s*$",l,re.I)
-        if m and d in [x.strip().lower() for x in re.split(r"[,\s]+",m.group(1))]:
+            am=re.search(r"(?mi)^\s*address\s+(\S+)",body)
+            sm=re.search(r"(?mi)^\s*secure\s+(\S+)",body)
+            port=None
+            if am:
+                pm=re.search(r":(\d+)\s*$",am.group(1))
+                if pm:port=int(pm.group(1))
+            blocks.append({"name":mm.group(1),"start":i,"end":end,"address":am.group(1) if am else "","port":port,"secure":bool(sm and sm.group(1)!="0")})
+    return blocks
+
+def _listener_add_map(lines,d):
+    blocks=_parse_listeners(lines)
+    chosen=None
+    for b in blocks:
+        if b["port"]==80 and not b["secure"]:
+            if chosen is None or b["name"].lower()=="default":chosen=b
+    if chosen is None:
+        # No plain HTTP listener on port 80: add one so websites are reachable on http://domain.
+        block=["listener BM-HTTP {\n","    address                 *:80\n","    secure                  0\n","}\n","\n"]
+        idx=None
+        for i,l in enumerate(lines):
+            if re.match(r"^\s*(module|vhTemplate)\s+",l,re.I):idx=i;break
+        if idx is None:
+            if lines and not lines[-1].endswith("\n"):lines[-1]+="\n"
+            idx=len(lines)
+        lines[idx:idx]=block
+        blocks=_parse_listeners(lines)
+        chosen=[b for b in blocks if b["name"]=="BM-HTTP"][-1]
+    for l in lines[chosen["start"]:chosen["end"]+1]:
+        mm=re.match(r"^\s*map\s+\S+\s+(.+?)\s*$",l,re.I)
+        if mm and d in [x.strip().lower() for x in re.split(r"[,\s]+",mm.group(1))]:
             return lines
+    end=chosen["end"]
     if not lines[end].endswith("\n"):lines[end]+="\n"
     lines.insert(end,f"    map                      {d} {d}\n")
     return lines
@@ -283,6 +308,7 @@ def create_vhost(m,d):
         raise BMError("Vhost "+d+" đã tồn tại trong OLS; không ghi đè.")
     docroot=str(Path(s["path"]));vhroot=str(Path(s["path"]).parent)
     (root/"extapp-sock").mkdir(exist_ok=True);os.chmod(root/"extapp-sock",0o755)
+    sock="bm-"+hashlib.sha256(d.encode()).hexdigest()[:16]+".sock"
     logs=Path("/var/log/bm-ols")/d
     logs.mkdir(parents=True,exist_ok=True);os.chmod(logs.parent,0o755)
     os.chown(logs,u.pw_uid,u.pw_gid);os.chmod(logs,0o750)
@@ -315,7 +341,7 @@ rewrite {{
 }}
 extProcessor lsphp83 {{
   type                    lsapi
-  address                 uds:/usr/local/lsws/extapp-sock/{d}-lsphp83.sock
+  address                 uds://usr/local/lsws/extapp-sock/{sock}
   maxConns                10
   env                     PHP_LSAPI_CHILDREN=10
   env                     LSAPI_AVOID_FORK=200M
@@ -396,8 +422,6 @@ def wp_site_create(m,d,*,title=None,email=None,admin_user="admin",admin_password
     if not re.fullmatch(r"[A-Za-z0-9_.-]+",locale):locale="vi"
     u=_account(m,d,owner)
     docroot=_prepare_docroot(m,d,u,None)
-    if (docroot/"wp-includes").exists() and not (docroot/"wp-config.php").exists():
-        raise BMError("Docroot có mã WordPress nhưng thiếu wp-config.php; kiểm tra thủ công.")
     if any(docroot.iterdir()) and not (docroot/"wp-includes").is_dir():
         raise BMError("Docroot không trống và không phải WordPress; chọn domain khác hoặc dọn thư mục.")
     _ensure_registered(m,d,u,docroot)
@@ -409,7 +433,11 @@ def wp_site_create(m,d,*,title=None,email=None,admin_user="admin",admin_password
     else:
         db=create_wp_db(m,d,defaults)
     if not (docroot/"wp-includes").is_dir():
-        m.wp(d,["core","download","--locale="+locale],timeout=1800)
+        if locale!="en_US":
+            try:m.wp(d,["core","download","--locale="+locale],timeout=1800)
+            except BMError:locale="en_US"
+        if locale=="en_US" or not (docroot/"wp-includes").is_dir():
+            m.wp(d,["core","download","--locale=en_US"],timeout=1800)
     if not cfg.is_file():
         m.wp(d,["config","create","--dbname="+db["database"],"--dbuser="+db["user"],"--dbpass="+db["password"],"--dbhost=localhost","--dbprefix=wp_","--locale="+locale])
         m.wp(d,["config","shuffle-salts"])

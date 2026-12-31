@@ -213,6 +213,28 @@ def _listener_remove_map(lines, d):
     return res
 
 
+def _strip_empty_bm_listener(lines):
+    res = []
+    i = 0
+    pat = re.compile(r"^\s*listener\s+BM-HTTP\s*\{", re.I)
+    while i < len(lines):
+        if pat.match(lines[i]):
+            depth = 0
+            block = []
+            while i < len(lines):
+                block.append(lines[i])
+                depth += lines[i].count("{") - lines[i].count("}")
+                i += 1
+                if depth <= 0:
+                    break
+            if any(re.match(r"^\s*map\s+", l, re.I) for l in block):
+                res.extend(block)
+        else:
+            res.append(lines[i])
+            i += 1
+    return res
+
+
 def delete_vhost(m, d):
     d = domain(d)
     if os.geteuid() != 0:
@@ -228,7 +250,7 @@ def delete_vhost(m, d):
         raise BMError("Không tìm thấy vhost " + d + " trong OLS.")
     if vhconf.is_file() and "Managed by BM-OLS" not in vhconf.read_text(errors="replace"):
         raise BMError("Vhost không do BM-OLS quản lý; không tự xóa.")
-    lines = _listener_remove_map(_strip_vhost(old.splitlines(keepends=True), d), d)
+    lines = _strip_empty_bm_listener(_listener_remove_map(_strip_vhost(old.splitlines(keepends=True), d), d))
     backup = m.root / "drafts" / ("httpd_config.conf." + secrets.token_hex(4) + ".bak")
     atomic(backup, old.encode(), 0o600)
     atomic(conf, "".join(lines).encode(), 0o644)

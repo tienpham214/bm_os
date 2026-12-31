@@ -37,7 +37,10 @@ def run(argv, *, input=None, timeout=120, output=None, check=True, env=None):
     try:
         result=subprocess.run([str(x) for x in argv],input=input,stdout=output if output is not None else subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,env=env,check=False)
     except (OSError,subprocess.TimeoutExpired) as e: raise BMError(f"Không chạy được {argv[0]}: {e.__class__.__name__}") from e
-    if check and result.returncode: raise BMError(f"{Path(argv[0]).name} thất bại (exit {result.returncode}); kiểm tra trực tiếp dưới đúng tài khoản.")
+    if check and result.returncode:
+        err=(result.stderr or b"").decode("utf-8","replace").strip().splitlines()
+        detail=(" Chi tiết: "+" | ".join(err[-3:])) if err else ""
+        raise BMError(f"{Path(argv[0]).name} thất bại (exit {result.returncode}); kiểm tra trực tiếp dưới đúng tài khoản.{detail}")
     return result
 
 def out(argv, **kw): return run(argv,**kw).stdout.decode("utf-8","replace").strip()

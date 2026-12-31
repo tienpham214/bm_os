@@ -116,7 +116,7 @@ dnf -y --refresh install \
   "openlitespeed-${OLS_VERSION}" \
   lsphp83 lsphp83-common lsphp83-mysqlnd lsphp83-opcache lsphp83-pdo \
   lsphp83-xml lsphp83-mbstring lsphp83-gd lsphp83-bcmath lsphp83-intl \
-  lsphp83-zip lsphp83-pecl-redis unzip
+  lsphp83-zip lsphp83-pecl-redis unzip certbot
 
 echo "Installing MariaDB ${MARIADB_SERIES}..."
 dnf -y install MariaDB-server MariaDB-client
