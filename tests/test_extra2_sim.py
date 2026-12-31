@@ -191,6 +191,7 @@ class SshTests(ObjBase):
             self.assertTrue(run.called)
             ex2.ssh_timeout(self.m, "off")
             self.assertEqual(ex2.ssh_timeout(self.m, "show")["client_alive_interval"], 0)
+            self.assertNotRegex(conf.read_text(encoding="utf-8"), r"(?m)^\s*ClientAliveInterval")
 
         # invalid sshd config triggers rollback
         conf.write_text("Port 22\n", encoding="utf-8")
@@ -216,9 +217,12 @@ class SshTests(ObjBase):
              patch.object(ex2, "atomic", fake_atomic), \
              patch.object(ex2, "_sshd_test"), patch.object(ex2, "run", return_value=okrun):
             ex2.ssh_port(self.m, "set", 2222)
+            self.assertIn("Port 2222\n", conf.read_text(encoding="utf-8"))
             self.assertEqual(ex2.ssh_port(self.m, "show")["port"], 2222)
             ex2.ssh_port(self.m, "off")
             self.assertEqual(ex2.ssh_port(self.m, "show")["port"], 22)
+            self.assertNotIn("\n2\n", conf.read_text(encoding="utf-8"))
+            self.assertEqual(conf.read_text(encoding="utf-8").strip(), "")
         with self.root(), patch.object(ex2, "SSHD_CONF", conf), patch.object(ex2, "run"):
             for bad in ("0", "70000", "abc"):
                 with self.assertRaises(BMError):

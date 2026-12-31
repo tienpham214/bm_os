@@ -294,7 +294,7 @@ def _sshd_set(m, key, value):
         raise BMError("Chưa có /etc/ssh/sshd_config.")
     old = SSHD_CONF.read_text(encoding="utf-8", errors="replace")
     lines = old.splitlines(keepends=True)
-    rx = re.compile(r"(?i)^[ \t]*" + re.escape(key) + r"[ \t]+.+?[ \t]*\r?\n?")
+    rx = re.compile(r"(?mi)^[ \t]*" + re.escape(key) + r"(?:[ \t]+[^\r\n]*)?[ \t]*\r?\n?")
     replaced = False
     for i, l in enumerate(lines):
         if rx.match(l):
@@ -321,7 +321,7 @@ def _sshd_set(m, key, value):
 def _sshd_remove(m, key):
     _require_root("Sửa cấu hình SSH")
     old = SSHD_CONF.read_text(encoding="utf-8", errors="replace")
-    rx = re.compile(r"(?mi)^[ \t]*" + re.escape(key) + r"([ \t]+.+?)?[ \t]*\r?\n?")
+    rx = re.compile(r"(?mi)^[ \t]*" + re.escape(key) + r"(?:[ \t]+[^\r\n]*)?[ \t]*\r?\n?")
     new = rx.sub("", old)
     if new == old:
         return False
