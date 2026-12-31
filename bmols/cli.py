@@ -160,6 +160,7 @@ MAIN_ITEMS=[
  ("48","PHP: cấu hình & extension"),
  ("49","Tài nguyên: TOP / mạng"),
  ("50","Bảo mật: hotlink & quyền"),
+ ("51","Website: giới hạn dung lượng (quota)"),
 ]
 
 WP_ITEMS=[
@@ -339,6 +340,13 @@ def h_info(m,c):
 def h_check(m,c):
     d=_pick_site(m,c)
     if d: c.show(ex.site_check(m,d))
+def h_quota(m,c):
+    d=_pick_site(m,c)
+    if not d: return
+    c.show(sv.site_quota(m,d))
+    lim=c.ask("Giới hạn mới (vd 500M, 2G, 0 = bỏ giới hạn; trống = giữ nguyên)",default="").strip()
+    if not lim: return
+    if c.confirm("Đặt quota "+lim+" cho "+d+"?"): c.show(sv.site_quota(m,d,lim))
 def h_delete(m,c):
     d=_pick_site(m,c)
     if not d: return
@@ -786,7 +794,7 @@ MAIN_ACTIONS={
  "34":h_db_drop,"35":h_db_users,"36":h_db_opt_all,"37":h_db_repair_all,"38":h_db_exec,
  "39":h_backup_delete,"40":h_log_clear,"41":h_log_follow,
  "42":h_ssl_delete,"43":h_ssl_expand,"44":menu_domain,"45":menu_dbx,"46":menu_backx,
- "47":menu_disk,"48":menu_phpx,"49":menu_res,"50":menu_sec,
+ "47":menu_disk,"48":menu_phpx,"49":menu_res,"50":menu_sec,"51":h_quota,
 }
 
 def _menu(m,c):
@@ -855,6 +863,7 @@ def parser():
     cmd("rclone-list","remote")
     q=cmd("rclone-download","remote","filename");q.add_argument("--yes",action="store_true")
     q=cmd("rclone-delete","remote","filename");q.add_argument("--yes",action="store_true")
+    q=cmd("site-quota","domain");q.add_argument("--set",dest="limit");q.add_argument("--yes",action="store_true")
     cmd("disk-info")
     q=cmd("disk-files");q.add_argument("domain",nargs="?")
     q=cmd("disk-dirs");q.add_argument("domain",nargs="?")
@@ -933,6 +942,9 @@ def main():
             if not a.yes:raise BMError("Cần --yes.")
             v=ex.site_delete(m,a.domain,purge_files=a.purge_files,purge_db=a.purge_db,defaults=a.defaults)
         elif c=="site-log":v=ex.site_log(m,a.domain,a.kind,a.lines)
+        elif c=="site-quota":
+            if a.limit is not None and not a.yes:raise BMError("Cần --yes.")
+            v=sv.site_quota(m,a.domain,a.limit)
         elif c=="site-create":
             if not a.yes:raise BMError("Cần --yes.")
             v=op.wp_site_create(m,a.domain,title=a.title,email=a.email,admin_user=a.admin_user,admin_password=a.admin_password,owner=a.owner,locale=a.locale)

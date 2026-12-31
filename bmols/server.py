@@ -22,6 +22,101 @@ def disk_info():
             "percent_used": round(u.used * 100.0 / u.total, 1) if u.total else 0}
 
 
+def _quota_mount(path):
+    target = os.path.realpath(str(path))
+    best = None
+    try:
+        lines = Path("/proc/mounts").read_text(errors="replace").splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        parts = line.split()
+        if len(parts) < 2:
+            continue
+        mp = parts[1].replace("\\040", " ")
+        if target == mp or target.startswith(mp.rstrip("/") + "/"):
+            if best is None or len(mp) > len(best):
+                best = mp
+    if not best:
+        raise BMError("Không xác định được mount point của website.")
+    return best
+
+
+def _quota_require(mount):
+    r = run([exe("/usr/sbin/quotaon", "quotaon"), "-p", mount], check=False, timeout=15)
+    txt = (r.stdout + r.stderr).decode("utf-8", "replace")
+    if not re.search(r"(?mi)^\s*user quota on\s+.*\bis on\s*$", txt):
+        raise BMError("Filesystem " + mount + " chưa bật user quota; không thể giới hạn dung lượng.")
+
+
+def _quota_row(user, mount):
+    txt = out([exe("/usr/sbin/repquota", "repquota"), "-O", "csv", "-u", mount], timeout=30,
+              env={"PATH": "/usr/sbin:/usr/bin:/bin", "LANG": "C"})
+    for line in txt.splitlines():
+        parts = line.split(",")
+        if parts and parts[0] == user:
+            return parts
+    return None
+
+
+def _quota_bytes(kib):
+    return max(0, int(kib)) * 1024
+
+
+def _quota_limit_kib(value):
+    raw = str(value).strip().lower()
+    if raw in ("0", "none", "off", "unlimited", "khong"):
+        return 0
+    mm = re.fullmatch(r"(\d+)\s*([kmgt])i?b?", raw)
+    if not mm:
+        raise BMError("Giới hạn không hợp lệ (vd 500M, 2G, 0 = bỏ giới hạn).")
+    mult = {"k": 1, "m": 1024, "g": 1024 * 1024, "t": 1024 * 1024 * 1024}[mm.group(2)]
+    kib = int(mm.group(1)) * mult
+    if kib <= 0:
+        raise BMError("Giới hạn phải lớn hơn 0.")
+    if kib < 1024:
+        raise BMError("Giới hạn tối thiểu 1M.")
+    return kib
+
+
+def _quota_status(m, d):
+    d = domain(d)
+    s = m.site(d)
+    u = pwd.getpwnam(s["owner"])
+    mount = _quota_mount(s["path"])
+    _quota_require(mount)
+    parts = _quota_row(u.pw_name, mount)
+    if parts and len(parts) >= 6:
+        used = int(parts[3] or 0)
+        soft = int(parts[4] or 0)
+        hard = int(parts[5] or 0)
+    else:
+        used = soft = hard = 0
+    return {"domain": d, "owner": s["owner"], "mount": mount,
+            "used": _size(_quota_bytes(used)), "used_bytes": _quota_bytes(used),
+            "soft_limit": _size(_quota_bytes(soft)) if soft else "không giới hạn",
+            "hard_limit": _size(_quota_bytes(hard)) if hard else "không giới hạn",
+            "limit": _size(_quota_bytes(hard)) if hard else "không giới hạn"}
+
+
+def site_quota(m, d, limit=None):
+    d = domain(d)
+    if os.geteuid() != 0:
+        raise BMError("Đặt quota website yêu cầu root.")
+    if limit is None:
+        return _quota_status(m, d)
+    s = m.site(d)
+    u = pwd.getpwnam(s["owner"])
+    mount = _quota_mount(s["path"])
+    _quota_require(mount)
+    kib = _quota_limit_kib(limit)
+    run([exe("/usr/sbin/setquota", "setquota"), "-u", u.pw_name, str(kib), str(kib), "0", "0", mount], timeout=30)
+    m.event("site-quota", d + ":" + (str(kib) + "K" if kib else "0"))
+    res = _quota_status(m, d)
+    res["set"] = limit
+    return res
+
+
 def site_sizes(m):
     rows = []
     for r in m.rows("sites"):
@@ -462,7 +557,7 @@ def site_fix_perms(m, d):
     home = Path(u.pw_dir)
     if root.is_relative_to(home) and home.is_dir():
         try:
-            os.chmod(home, 0o755)
+            os.chmod(home, 0o711)
         except OSError:
             pass
     logdir = Path("/var/log/bm-ols") / d
@@ -482,7 +577,7 @@ def site_fix_perms(m, d):
             if fp.is_symlink():
                 continue
             os.chown(fp, u.pw_uid, gid)
-            os.chmod(fp, 0o644)
+            os.chmod(fp, 0o600 if fp.name == "wp-config.php" else 0o644)
             files += 1
     m.event("site-fix-perms", d)
     return {"domain": d, "directories": dirs, "files": files}

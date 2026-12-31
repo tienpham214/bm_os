@@ -191,15 +191,16 @@ def _account(m,d,owner=None):
         return u
     base=_site_slug(d); cand=base; i=1
     with m.connect() as c:used={r["path"] for r in c.execute("SELECT path FROM sites")}
+    home="/home/"+d
     while True:
         try:
             u=pwd.getpwnam(cand)
-            if u.pw_uid>=1000 and str(Path(u.pw_dir)/"public_html") not in used:return u
+            if u.pw_uid>=1000 and Path(u.pw_dir)==Path(home) and str(Path(u.pw_dir)/"public_html") not in used:return u
         except KeyError:break
         i+=1; cand=(base+str(i))[:32]
-    home="/home/"+cand
+    if Path(home).exists():raise BMError("Thư mục home đã tồn tại: "+home)
     run([exe("useradd","/usr/sbin/useradd"),"-m","-s","/sbin/nologin","-d",home,cand])
-    try: os.chmod(home,0o755)
+    try: os.chmod(home,0o711)
     except OSError: pass
     u=pwd.getpwnam(cand)
     if u.pw_uid<1000:raise BMError("UID tài khoản mới không hợp lệ.")
@@ -218,7 +219,7 @@ def _prepare_docroot(m,d,u,path=None):
     os.chown(p,u.pw_uid,u.pw_gid);os.chmod(p,0o755)
     home=Path(u.pw_dir)
     if p.is_relative_to(home) and home.is_dir():
-        try: os.chmod(home,0o755)
+        try: os.chmod(home,0o711)
         except OSError: pass
     parent=p.parent
     if str(parent).startswith("/var/www/"):
@@ -454,6 +455,8 @@ def wp_site_create(m,d,*,title=None,email=None,admin_user="admin",admin_password
     if not cfg.is_file():
         m.wp(d,["config","create","--dbname="+db["database"],"--dbuser="+db["user"],"--dbpass="+db["password"],"--dbhost=localhost","--dbprefix=wp_","--locale="+locale])
         m.wp(d,["config","shuffle-salts"])
+    try: os.chown(cfg,u.pw_uid,u.pw_gid); os.chmod(cfg,0o600)
+    except OSError: pass
     installed=False
     try:
         m.wp(d,["core","is-installed"]);installed=True
