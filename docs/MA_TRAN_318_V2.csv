@@ -109,11 +109,11 @@
 108,Quản lý Service Application,Khởi động lại VPS/Server,N - Chưa triển khai,,Chưa có triển khai độc lập.
 109,Quản lý Service Application,Kiểm tra phiên bản service,L - Kiểm thử cục bộ,status,"Thăm dò phiên bản, không có binary mục tiêu trong lab."
 110,Quản lý Service Application,Thiết lập cảnh báo service ngừng hoạt động,N - Chưa triển khai,,Chưa có triển khai độc lập.
-111,Quản lý Mở/Khóa IP,Quản lý Mở/Khóa IP,N - Chưa triển khai,,Chưa có triển khai độc lập.
-112,Quản lý Mở/Khóa IP,Khoá ip,N - Chưa triển khai,,Chưa có triển khai độc lập.
-113,Quản lý Mở/Khóa IP,Mở khoá ip,N - Chưa triển khai,,Chưa có triển khai độc lập.
-114,Quản lý Mở/Khóa IP,Danh sách IP bị khóa,N - Chưa triển khai,,Chưa có triển khai độc lập.
-115,Quản lý Mở/Khóa IP,Mở khoá ip tất cả,N - Chưa triển khai,,Chưa có triển khai độc lập.
+111,Quản lý Mở/Khóa IP,Quản lý Mở/Khóa IP,P - Một phần / thay thế,"menu 52 / ip-block, ip-unblock, ip-list",Quản lý chặn/mở IP bằng nftables (bảng inet bm_guard); đã test live server rc.15. Chưa có giao diện web/CSF.
+112,Quản lý Mở/Khóa IP,Khoá ip,L - Kiểm thử cục bộ,ip-block IP --minutes N --reason ... --yes,"Đã test live server rc.15: thêm IP vào set nftables, lưu hạn chờ trong state root-only."
+113,Quản lý Mở/Khóa IP,Mở khoá ip,L - Kiểm thử cục bộ,ip-unblock IP --yes,Đã test live server rc.15: xóa IP khỏi set nftables.
+114,Quản lý Mở/Khóa IP,Danh sách IP bị khóa,L - Kiểm thử cục bộ,ip-list,Liệt kê IP đang chặn; đã test live server rc.15.
+115,Quản lý Mở/Khóa IP,Mở khoá ip tất cả,L - Kiểm thử cục bộ,ip-unblock-all --yes,"Xóa toàn bộ IP khỏi nftables; kiểm thử logic, chưa test live với nhiều IP."
 116,Quản lý SSH/SFTP,Quản lý SSH/SFTP,N - Chưa triển khai,,Chưa có triển khai độc lập.
 117,Quản lý SSH/SFTP,Thay đổi password,N - Chưa triển khai,,Chưa có triển khai độc lập.
 118,Quản lý SSH/SFTP,Thay đổi port SSH/SFTP,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -205,22 +205,22 @@
 204,Bảo mật,On/Off chống HTTP 403 website ALL,N - Chưa triển khai,,Chưa có triển khai độc lập.
 205,Bảo mật,On/Off chống bad bot,N - Chưa triển khai,,Chưa có triển khai độc lập.
 206,Bảo mật,On/Off chặn BOT AI Crawlers,N - Chưa triển khai,,Chưa có triển khai độc lập.
-207,Bảo mật,On/Off Bẫy ruồi Honeypot,N - Chưa triển khai,,Chưa có triển khai độc lập.
+207,Bảo mật,On/Off Bẫy ruồi Honeypot,L - Kiểm thử cục bộ,security-honeypot DOMAIN on|off --yes,"Tạo file mồi PHP ghi log vào home riêng; đã test live server rc.15 (HTTP 404, log ghi nhận). IP công cộng tự chặn, IP nội bộ bỏ qua."
 208,Bảo mật,On/Off 2FA WordPress WP-Admin,N - Chưa triển khai,,Chưa có triển khai độc lập.
 209,Bảo mật,Xem lại tài khoản 2FA,N - Chưa triển khai,,Chưa có triển khai độc lập.
-210,Bảo mật,On/Off chống Brute Force WP,N - Chưa triển khai,,Chưa có triển khai độc lập.
-211,Bảo mật,On/Off LockDown WordPress,N - Chưa triển khai,,Chưa có triển khai độc lập.
+210,Bảo mật,On/Off chống Brute Force WP,P - Một phần / thay thế,guard-watch / process_access_log,Phát hiện brute force wp-login/xmlrpc từ access log OLS và chặn IP; chưa chặn ở tầng OLS/WAF.
+211,Bảo mật,On/Off LockDown WordPress,P - Một phần / thay thế,guard-harden DOMAIN on|off --yes,"Chặn PHP trong uploads, file .env/.git/wp-config backup bằng .htaccess; đã test live rc.15 (403 sau reload OLS). Chưa khóa toàn diện file edit/plugin."
 212,Bảo mật,On/Off open_basedir PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
-213,Bảo mật,On/Off hàm nguy hiểm của PHP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+213,Bảo mật,On/Off hàm nguy hiểm của PHP,A - Adapter chưa kiểm thử tích hợp,php-set disable_functions VALUE --yes,Đã có trong menu 48 mục 08 và PHP_KEYS; chưa test thay đổi thực tế.
 214,Bảo mật,On/Off Hotlinking,A - Adapter chưa kiểm thử tích hợp,hotlink DOMAIN on|off --yes,Block RewriteRule trong .htaccess; kiểm thử cục bộ.
 215,Bảo mật,Thêm domain bypass Hotlinking,A - Adapter chưa kiểm thử tích hợp,hotlink-bypass DOMAIN ALIAS --yes,Thêm domain bypass vào block hotlink; kiểm thử cục bộ.
-216,Bảo mật,"Quét bảo mật, virus website (Yara)",N - Chưa triển khai,,Chưa có triển khai độc lập.
+216,Bảo mật,"Quét bảo mật, virus website (Yara)",L - Kiểm thử cục bộ,security-scan [DOMAIN] [--fix --yes],Quét chữ ký webshell/mã độc + checksum WordPress core + baseline; đã test live rc.15 (phát hiện và cách ly webshell thử). Không phải YARA/ClamAV chuyên dụng.
 217,Bảo mật,Xóa phần mềm diệt virus (Yara),N - Chưa triển khai,,Chưa có triển khai độc lập.
 218,Bảo mật,Thiết lập telegram chat,N - Chưa triển khai,,Chưa có triển khai độc lập.
 219,Bảo mật,Thiết lập cảnh báo login SSH,N - Chưa triển khai,,Chưa có triển khai độc lập.
 220,Bảo mật,Tiêu chuẩn bảo mật CIS,N - Chưa triển khai,,Chưa có triển khai độc lập.
 221,Bảo mật,On/Off Bảo Mật HSTS,N - Chưa triển khai,,Chưa có triển khai độc lập.
-222,Bảo mật,Bảo mật,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
+222,Bảo mật,Bảo mật,P - Một phần / thay thế,"menu 52 / security-*, guard-*","Nhóm bảo mật mới: quét, cách ly, honeypot, chặn IP, email cảnh báo, daemon systemd."
 223,Bảo mật,Kích hoạt CSF,N - Chưa triển khai,,Chưa có triển khai độc lập.
 224,Bảo mật,Huỷ kích hoạt CSF,N - Chưa triển khai,,Chưa có triển khai độc lập.
 225,Bảo mật,Chặn quốc gia,N - Chưa triển khai,,Chưa có triển khai độc lập.

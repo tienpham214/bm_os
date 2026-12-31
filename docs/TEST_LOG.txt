@@ -56,3 +56,15 @@ Added:
 - New tests for alias edit, redirect/SSL/hotlink .htaccess blocks, PHP ini override, disk scans, restore live (mock), backup prune, rclone mock, CLI dispatch and --yes gates.
 Bug fixed during tests: rclone_delete missing m parameter (NameError).
 Not covered: real AlmaLinux/OLS/MariaDB/WP-CLI/certbot/dnf/rclone remote.
+
+=== 2.0.0-rc.15 (31/12/2026) ===
+Windows simulation: 93 tests PASS
+  python -m unittest tests.test_security_sim tests.test_menu_sim tests.test_cli_sim tests.test_more_sim tests.test_server_sim
+Live server 195.181.243.247 rc.15:
+  - security-baseline demo.bmols.test: 16 files
+  - security-scan demo.bmols.test: 1685 PHP, clean, core verify-checksums OK
+  - honeypot: adminer.php HTTP 404, hits.log recorded, guard-watch processed
+  - guard-harden: uploads PHP HTTP 403, home HTTP 200 after OLS reload
+  - ip-block/ip-list/ip-unblock via nftables inet bm_guard: OK
+  - systemd bm-ols-guard active; synthetic webshell quarantined in ~15-20s; site HTTP 200 restored
+  - alert email via local SMTP debug server: subject/body verified; Gmail send not tested (no app password)
