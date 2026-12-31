@@ -77,7 +77,10 @@ def wp_update_all(m, d):
     result = {}
     with m.lock():
         for name, args in steps:
-            result[name] = m.wp(d, args, timeout=7200)
+            try:
+                result[name] = m.wp(d, args, timeout=7200)
+            except BMError as e:
+                result[name] = "lỗi/không có cập nhật: " + str(e)
     m.event("wp-update-all", d)
     return result
 
@@ -608,10 +611,22 @@ def restore_live_db(m, bid):
     if row["kind"] != "db":
         raise BMError("Backup không phải loại db.")
     d = row["domain"]
-    m.site(d)
+    s = m.site(d)
+    if os.geteuid() != 0:
+        raise BMError("Phục hồi DB live yêu cầu root.")
+    u = pwd.getpwnam(s["owner"])
     safety = m.backup(d, "db")
-    with m.lock():
-        result = m.wp(d, ["db", "import", str(p)], timeout=7200)
+    # WP-CLI runs under the site owner; copy the root-only backup to a private temp file readable by that owner.
+    tmpdir = Path(tempfile.mkdtemp(prefix="bm-restore-", dir="/tmp"))
+    try:
+        shutil.copyfile(p, tmpdir / "database.sql")
+        os.chown(tmpdir, u.pw_uid, u.pw_gid); os.chmod(tmpdir, 0o700)
+        tmpfile = tmpdir / "database.sql"
+        os.chown(tmpfile, u.pw_uid, u.pw_gid); os.chmod(tmpfile, 0o600)
+        with m.lock():
+            result = m.wp(d, ["db", "import", str(tmpfile)], timeout=7200)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
     m.event("restore-live-db", bid)
     return {"domain": d, "backup_id": bid, "safety_backup": safety, "result": result}
 

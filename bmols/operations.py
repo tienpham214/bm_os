@@ -21,6 +21,9 @@ WP_WRITE={
 def wp_action(m,d,action,confirm=False):
     if action in WP_READ: return m.wp(d,WP_READ[action])
     if not confirm or action not in WP_WRITE: raise BMError("Thao tác thay đổi cần --yes; hoặc lệnh chưa hỗ trợ.")
+    if action=="lscache-purge":
+        try: m.wp(d,["plugin","is-active","litespeed-cache"])
+        except BMError: raise BMError("Plugin litespeed-cache chưa cài hoặc chưa bật; không thể purge LSCache.")
     with m.lock(): result=m.wp(d,WP_WRITE[action],timeout=7200)
     m.event("wp-"+action,d); return result
 
@@ -63,7 +66,10 @@ rewrite {{
 
 def service(m,s,action):
     if s not in ("lsws","mariadb") or action not in ("start","stop","restart","status"): raise BMError("Service/action không được phép.")
-    if action=="restart" and s=="lsws": run([exe("/usr/local/lsws/bin/openlitespeed"),"-t"])
+    if action=="restart" and s=="lsws":
+        t=run([exe("/usr/local/lsws/bin/openlitespeed"),"-t"],check=False,timeout=60)
+        txt=((t.stdout or b"")+(t.stderr or b"")).decode("utf-8","replace")
+        if t.returncode not in (0,1) or "[ERROR]" in txt: raise BMError("Cấu hình OLS không hợp lệ: "+txt[-700:])
     r=out(["systemctl",action,s],check=action!="status",timeout=90)
     m.event("service-"+action,s); return r
 
