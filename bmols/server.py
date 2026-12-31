@@ -263,9 +263,29 @@ def php_extension(m, action, name):
         raise BMError("Hành động phải là install hoặc remove.")
     if not re.fullmatch(r"[a-z][a-z0-9_-]{1,29}", name):
         raise BMError("Tên extension không hợp lệ.")
-    pkg = "lsphp83-php-" + name
-    r = run([exe("dnf"), "-y", "install" if action == "install" else "remove", pkg], timeout=1800)
-    out_txt = (r.stdout or b"").decode("utf-8", "replace")[-1000:]
+    base = name[4:] if name.startswith("php-") else name
+    candidates = ["lsphp83-" + base, "lsphp83-pecl-" + base, "lsphp83-php-" + base]
+    pkg = None
+    out_txt = ""
+    if action == "install":
+        errs = []
+        for cand in candidates:
+            r = run([exe("dnf"), "-y", "install", cand], check=False, timeout=1800)
+            txt = ((r.stdout or b"") + (r.stderr or b"")).decode("utf-8", "replace")
+            if r.returncode == 0:
+                pkg = cand; out_txt = txt[-1000:]; break
+            errs.append(txt.strip().splitlines()[-1] if txt.strip() else cand)
+        if pkg is None:
+            raise BMError("Không cài được extension " + name + ": " + " | ".join(errs[-2:]))
+    else:
+        for cand in candidates:
+            r = run([exe("rpm"), "-q", cand], check=False, timeout=30)
+            if r.returncode == 0:
+                pkg = cand; break
+        if pkg is None:
+            raise BMError("Extension " + name + " chưa được cài (không thấy gói lsphp83-*).")
+        r = run([exe("dnf"), "-y", "remove", pkg], timeout=1800)
+        out_txt = (r.stdout or b"").decode("utf-8", "replace")[-1000:]
     _reload_lsws()
     m.event("php-extension-" + action, name)
     return {"extension": name, "package": pkg, "action": action, "output": out_txt}

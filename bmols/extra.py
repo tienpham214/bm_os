@@ -330,9 +330,10 @@ def site_delete(m, d, purge_files=False, purge_db=False, defaults="/root/bm-db.c
                       for x in ("/home", "/var/www", "/srv/www"))
         if docroot.is_symlink() or not docroot.is_dir() or not allowed:
             raise BMError("Docroot không an toàn để xóa.")
+    m.unregister(d)
+    if purge_files:
         shutil.rmtree(docroot)
         files = "đã xóa"
-    m.unregister(d)
     m.event("site-delete", d, "purge-files" if purge_files else "keep-files")
     return {"domain": d, "vhost_removed": vhost_removed, "files": files, "database": database,
             "note": "Tài khoản Linux được giữ lại."}
