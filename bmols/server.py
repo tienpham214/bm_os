@@ -439,6 +439,12 @@ def site_fix_perms(m, d):
     u = pwd.getpwnam(s["owner"])
     gid = u.pw_gid
     root = Path(s["path"])
+    home = Path(u.pw_dir)
+    if root.is_relative_to(home) and home.is_dir():
+        try:
+            os.chmod(home, 0o755)
+        except OSError:
+            pass
     dirs = files = 0
     for base, dnames, fnames in os.walk(root):
         bp = Path(base)

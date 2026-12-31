@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-version=2.0.0-rc.6
+version=2.0.0-rc.7
 prefix=/opt/bm-ols
 dry=0
 for arg in "$@"; do

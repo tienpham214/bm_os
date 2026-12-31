@@ -193,6 +193,8 @@ def _account(m,d,owner=None):
         i+=1; cand=(base+str(i))[:32]
     home="/home/"+cand
     run([exe("useradd","/usr/sbin/useradd"),"-m","-s","/sbin/nologin","-d",home,cand])
+    try: os.chmod(home,0o755)
+    except OSError: pass
     u=pwd.getpwnam(cand)
     if u.pw_uid<1000:raise BMError("UID tài khoản mới không hợp lệ.")
     return u
@@ -208,6 +210,10 @@ def _prepare_docroot(m,d,u,path=None):
     p.mkdir(parents=True,exist_ok=True,mode=0o755)
     if p.resolve()!=p.absolute() or not p.is_dir():raise BMError("Docroot không hợp lệ.")
     os.chown(p,u.pw_uid,u.pw_gid);os.chmod(p,0o755)
+    home=Path(u.pw_dir)
+    if p.is_relative_to(home) and home.is_dir():
+        try: os.chmod(home,0o755)
+        except OSError: pass
     parent=p.parent
     if str(parent).startswith("/var/www/"):
         os.chown(parent,u.pw_uid,u.pw_gid)

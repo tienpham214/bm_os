@@ -33,9 +33,11 @@ def atomic(path, data, mode=0o600):
         os.replace(tmp,path)
     finally:
         if os.path.exists(tmp): os.unlink(tmp)
-def run(argv, *, input=None, timeout=120, output=None, check=True, env=None):
+def run(argv, *, input=None, timeout=120, output=None, check=True, env=None, umask=None):
+    kwargs={}
+    if umask is not None: kwargs["preexec_fn"]=lambda: os.umask(umask)
     try:
-        result=subprocess.run([str(x) for x in argv],input=input,stdout=output if output is not None else subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,env=env,check=False)
+        result=subprocess.run([str(x) for x in argv],input=input,stdout=output if output is not None else subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,env=env,check=False,**kwargs)
     except (OSError,subprocess.TimeoutExpired) as e: raise BMError(f"Không chạy được {argv[0]}: {e.__class__.__name__}") from e
     if check and result.returncode:
         err=(result.stderr or b"").decode("utf-8","replace").strip().splitlines()
@@ -146,7 +148,7 @@ class Manager:
                 raise BMError("WP/PHP executable or parent not trusted.")
         home=pwd.getpwnam(s["owner"]).pw_dir
         return out([exe("/usr/sbin/runuser","/usr/bin/runuser"),"-u",s["owner"],"--",php,binary,"--path="+s["path"],*([] if args[0]=="litespeed-purge" else ["--skip-plugins","--skip-themes"]),*args],input=input,timeout=timeout,
-                   env={"PATH":"/usr/local/bin:/usr/bin:/bin","LANG":"C.UTF-8","HOME":home})
+                   env={"PATH":"/usr/local/bin:/usr/bin:/bin","LANG":"C.UTF-8","HOME":home},umask=0o022)
     def backup(self,d,kind):
         s=self.site(d); bid=key(); target=self.root/"backups"/(bid+(".tar.gz" if kind=="files" else ".sql"))
         tmp=target.with_suffix(".partial")
@@ -165,7 +167,7 @@ class Manager:
                     for b in (binary,php):
                         bp=Path(b).resolve()
                         if any(q.stat().st_uid!=0 or q.stat().st_mode & 0o022 for q in (bp,*bp.parents)): raise BMError("Executable không tin cậy.")
-                    with tmp.open("xb") as f: run([exe("/usr/sbin/runuser","/usr/bin/runuser"),"-u",s["owner"],"--",php,binary,"--path="+s["path"],"--skip-plugins","--skip-themes","db","export","-","--single-transaction","--quick"],output=f,timeout=7200,env={"PATH":"/usr/local/bin:/usr/bin:/bin","LANG":"C.UTF-8"})
+                    with tmp.open("xb") as f: run([exe("/usr/sbin/runuser","/usr/bin/runuser"),"-u",s["owner"],"--",php,binary,"--path="+s["path"],"--skip-plugins","--skip-themes","db","export","-","--single-transaction","--quick"],output=f,timeout=7200,env={"PATH":"/usr/local/bin:/usr/bin:/bin","LANG":"C.UTF-8"},umask=0o022)
                 else: raise BMError("Loại backup không hợp lệ.")
                 if tmp.stat().st_size==0: raise BMError("Backup rỗng.")
                 tmp.chmod(0o600); checksum=sha(tmp); os.replace(tmp,target)
