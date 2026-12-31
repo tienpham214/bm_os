@@ -7,6 +7,7 @@ from . import extra as ex
 from . import more as mo
 from . import server as sv
 from . import security as sec
+from . import siteops as so
 
 ERRORS = (BMError, OSError, sqlite3.Error, ValueError, KeyError)
 
@@ -163,6 +164,7 @@ MAIN_ITEMS=[
  ("50","Bảo mật: hotlink & quyền"),
  ("51","Website: giới hạn dung lượng (quota)"),
  ("52","Bảo mật: diệt virus, IP, honeypot, cảnh báo"),
+ ("53","Website: thùng rác, cron, mã nguồn, log"),
 ]
 
 WP_ITEMS=[
@@ -285,6 +287,31 @@ GUARD_ITEMS=[
  ("14","Xem file đã cách ly"),
  ("15","Bật/tắt tự động xử lý"),
  ("16","Xem sự cố bảo mật gần đây"),
+ ("17","Bật/tắt HSTS"),
+ ("18","Bật/tắt chặn bad bot"),
+ ("19","Bật/tắt chặn AI crawlers"),
+ ("20","Bật/tắt chặn truy cập IP trực tiếp"),
+ ("21","Khóa website (bảo trì 503)"),
+ ("22","Cấu hình Telegram cảnh báo"),
+ ("23","Gửi thử Telegram"),
+ ("24","Bật/tắt cảnh báo đăng nhập SSH"),
+ ("25","Kiểm tra hết hạn SSL/domain"),
+ ("26","Bật/tắt lịch cảnh báo hết hạn"),
+]
+
+SITE_ITEMS=[
+ ("01","Xem thùng rác website"),
+ ("02","Chuyển website vào thùng rác"),
+ ("03","Phục hồi website từ thùng rác"),
+ ("04","Dọn sạch thùng rác"),
+ ("05","Bật/tắt thùng rác & số ngày lưu"),
+ ("06","Thêm cron job cho website"),
+ ("07","Danh sách cron job website"),
+ ("08","Xóa cron job website"),
+ ("09","Dung lượng mã nguồn website"),
+ ("10","Xóa sạch mã nguồn (giữ thư mục)"),
+ ("11","Tìm trong access/error log"),
+ ("12","Đổi mật khẩu user database"),
 ]
 
 def _pause(c): c.ask("Enter để tiếp tục",default="")
@@ -870,6 +897,102 @@ def h_guard(m,c):
             elif ch=="16":
                 rows=[r for r in m.rows("events") if r["action"].startswith(("guard","ip-"))][:30]
                 c.show(rows)
+            elif ch in ("17","18","19","20","21"):
+                d=_pick_site(m,c)
+                if d:
+                    labels={"17":"HSTS","18":"chặn bad bot","19":"chặn AI crawler","20":"chặn truy cập IP trực tiếp","21":"khóa website (bảo trì 503)"}
+                    act=c.ask("Bật hay tắt "+labels[ch],choices=["on","off","status"],default="on")
+                    fn={"17":so.hsts_set,"18":so.badbot_set,"19":so.aicrawler_set,"20":so.direct_ip_block,"21":so.site_lock}[ch]
+                    if act=="status": c.show(fn(m,d,"status"))
+                    elif c.confirm(("Bật" if act=="on" else "Tắt")+" "+labels[ch]+" cho "+d+"?"):
+                        c.show(fn(m,d,act))
+            elif ch=="22":
+                c.show(sec.telegram_get(m))
+                token=c.ask("Bot token Telegram (trống = giữ nguyên)",default="",password=True).strip()
+                chat_id=_ask_text(c,"Chat ID hoặc @kenh")
+                base=c.ask("API base",default="https://api.telegram.org").strip() or "https://api.telegram.org"
+                on=c.ask("Bật Telegram?",choices=["on","off"],default="on")
+                if c.confirm("Lưu cấu hình Telegram?"):
+                    c.show(sec.telegram_set(m,token=token or None,chat_id=chat_id,base=base,enabled=(on=="on")))
+            elif ch=="23":
+                if c.confirm("Gửi tin nhắn thử qua Telegram?"): c.show(sec.telegram_test(m))
+            elif ch=="24":
+                act=c.ask("Cảnh báo đăng nhập SSH",choices=["on","off","status"],default="status")
+                if act=="status": c.show(sec.ssh_alert_set(m,"status"))
+                elif c.confirm("Chuyển cảnh báo SSH sang "+act+"?"): c.show(sec.ssh_alert_set(m,act))
+            elif ch=="25":
+                if c.confirm("Kiểm tra hết hạn SSL và tên miền?"): c.show(so.expiry_check(m))
+            elif ch=="26":
+                act=c.ask("Lịch cảnh báo hết hạn",choices=["on","off","status"],default="status")
+                if act=="status": c.show(so.expiry_schedule(m,"status"))
+                elif c.confirm("Chuyển lịch cảnh báo hết hạn sang "+act+"?"): c.show(so.expiry_schedule(m,act))
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
+def menu_siteops(m,c):
+    while True:
+        c.options("WEBSITE: THÙNG RÁC, CRON, MÃ NGUỒN, LOG",SITE_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",SITE_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01": c.show(so.trash_list(m))
+            elif ch=="02":
+                d=_pick_site(m,c)
+                if d and c.confirm("Chuyển "+d+" vào thùng rác (giữ DB, có thể phục hồi)?"):
+                    c.show(so.site_trash(m,d))
+            elif ch=="03":
+                rows=so.trash_list(m)
+                if not rows: c.print("Thùng rác trống.")
+                else:
+                    tid=_ask_text(c,"Trash ID")
+                    if c.confirm("Phục hồi website "+tid+"?"): c.show(so.trash_restore(m,tid))
+            elif ch=="04":
+                rows=so.trash_list(m)
+                if not rows: c.print("Thùng rác trống.")
+                else:
+                    tid=c.ask("Trash ID (trống = tất cả)",default="").strip() or None
+                    if c.confirm("XÓA VĨNH VIỄN "+("tất cả" if not tid else tid)+" trong thùng rác?"):
+                        c.show(so.trash_purge(m,tid))
+            elif ch=="05":
+                c.show(so.trash_config(m,"status"))
+                act=c.ask("Bật hay tắt thùng rác",choices=["on","off","skip"],default="skip")
+                days=c.ask("Số ngày lưu trữ (trống = giữ nguyên)",default="").strip() or None
+                if c.confirm("Lưu cấu hình thùng rác?"):
+                    c.show(so.trash_config(m,act if act!="skip" else "status",days))
+            elif ch=="06":
+                d=_pick_site(m,c)
+                if d:
+                    sched=_ask_text(c,"Lịch cron 5 trường (vd: */5 * * * *)")
+                    cmd=_ask_text(c,"Lệnh chạy")
+                    if c.confirm("Thêm cron cho "+d+": "+sched+" | "+cmd+"?"): c.show(so.site_cron_add(m,d,sched,cmd))
+            elif ch=="07":
+                d=_pick_site(m,c)
+                if d: c.show(so.site_cron_list(m,d))
+            elif ch=="08":
+                d=_pick_site(m,c)
+                if d:
+                    c.show(so.site_cron_list(m,d))
+                    idx=_ask_text(c,"Số thứ tự cron job")
+                    if c.confirm("Xóa cron job số "+idx+"?"): c.show(so.site_cron_remove(m,d,idx))
+            elif ch=="09":
+                d=_pick_site(m,c)
+                if d: c.show(so.site_source_size(m,d))
+            elif ch=="10":
+                d=_pick_site(m,c)
+                if d and c.confirm("XÓA SẠCH toàn bộ mã nguồn của "+d+" (giữ thư mục và DB)?"):
+                    if c.confirm("XÁC NHẬN LẦN CUỐI: file của "+d+" sẽ mất?"):
+                        c.show(so.site_source_clear(m,d))
+            elif ch=="11":
+                d=_pick_site(m,c)
+                if d:
+                    kind=c.ask("Loại log",choices=["access","error"],default="access")
+                    q=c.ask("Từ khóa lọc (trống = xem tất cả)",default="").strip()
+                    c.show(so.site_log_query(m,d,q,kind,_ask_lines(c)))
+            elif ch=="12":
+                user=_ask_text(c,"User database"); host=c.ask("Host",default="localhost").strip() or "localhost"
+                pw=c.ask("Mật khẩu mới (>=12 ký tự)",default="",password=True)
+                defaults=_defaults(c)
+                if c.confirm("Đổi mật khẩu user "+user+"@"+host+"?"): c.show(so.db_user_password(m,user,host,pw,defaults))
         except ERRORS as e: c.print("Lỗi: "+str(e))
         _pause(c)
 
@@ -883,7 +1006,7 @@ MAIN_ACTIONS={
  "34":h_db_drop,"35":h_db_users,"36":h_db_opt_all,"37":h_db_repair_all,"38":h_db_exec,
  "39":h_backup_delete,"40":h_log_clear,"41":h_log_follow,
  "42":h_ssl_delete,"43":h_ssl_expand,"44":menu_domain,"45":menu_dbx,"46":menu_backx,
- "47":menu_disk,"48":menu_phpx,"49":menu_res,"50":menu_sec,"51":h_quota,"52":h_guard,
+ "47":menu_disk,"48":menu_phpx,"49":menu_res,"50":menu_sec,"51":h_quota,"52":h_guard,"53":menu_siteops,
 }
 
 def _menu(m,c):
@@ -1019,6 +1142,26 @@ def parser():
     q=cmd("sftp","id","host","user","remote");q.add_argument("--port",type=int,default=22)
     q=cmd("restic","action");q.add_argument("--id");q.add_argument("--yes",action="store_true")
     cmd("publish-panel","destination")
+    for n in ("hsts","badbot","aicrawler","direct-ip-block","site-lock"):
+        q=cmd(n,"domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("site-log-query","domain");q.add_argument("--query",default="");q.add_argument("--kind",choices=["access","error"],default="access");q.add_argument("--lines",type=int,default=100)
+    cmd("site-source-size","domain")
+    q=cmd("site-source-clear","domain");q.add_argument("--yes",action="store_true")
+    cmd("trash-list")
+    q=cmd("trash-site","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("trash-restore","id");q.add_argument("--yes",action="store_true")
+    q=cmd("trash-purge");q.add_argument("id",nargs="?");q.add_argument("--yes",action="store_true")
+    q=cmd("trash-config","action");q.add_argument("--days",type=int);q.add_argument("--yes",action="store_true")
+    q=cmd("site-cron-add","domain","schedule","command");q.add_argument("--yes",action="store_true")
+    cmd("site-cron-list","domain")
+    q=cmd("site-cron-remove","domain","index");q.add_argument("--yes",action="store_true")
+    q=cmd("db-user-password","user","host");q.add_argument("--password",required=True);q.add_argument("--defaults",default="/root/bm-db.cnf");q.add_argument("--yes",action="store_true")
+    q=cmd("guard-telegram-set");q.add_argument("--token");q.add_argument("--chat-id");q.add_argument("--base");q.add_argument("--enable",action="store_true");q.add_argument("--disable",action="store_true");q.add_argument("--yes",action="store_true")
+    cmd("guard-telegram-get")
+    q=cmd("guard-telegram-test");q.add_argument("--yes",action="store_true")
+    q=cmd("guard-ssh-alert","action");q.add_argument("--yes",action="store_true")
+    q=cmd("expiry-check");q.add_argument("--domain",action="append",default=[])
+    q=cmd("expiry-schedule","action");q.add_argument("--yes",action="store_true")
     return p
 
 def main():
@@ -1066,6 +1209,52 @@ def main():
             if a.action in ("on","off") and not a.yes:raise BMError("Cần --yes.")
             v=sec.harden_set(m,a.domain,a.action)
         elif c=="guard-quarantine":v=sec.quarantine_list(m,a.domain)
+        elif c in ("hsts","badbot","aicrawler","direct-ip-block","site-lock"):
+            fn={"hsts":so.hsts_set,"badbot":so.badbot_set,"aicrawler":so.aicrawler_set,"direct-ip-block":so.direct_ip_block,"site-lock":so.site_lock}[c]
+            if a.action!="status" and not a.yes:raise BMError("Cần --yes.")
+            v=fn(m,a.domain,a.action)
+        elif c=="site-log-query":v=so.site_log_query(m,a.domain,a.query,a.kind,a.lines)
+        elif c=="site-source-size":v=so.site_source_size(m,a.domain)
+        elif c=="site-source-clear":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=so.site_source_clear(m,a.domain)
+        elif c=="trash-list":v=so.trash_list(m)
+        elif c=="trash-site":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=so.site_trash(m,a.domain)
+        elif c=="trash-restore":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=so.trash_restore(m,a.id)
+        elif c=="trash-purge":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=so.trash_purge(m,a.id)
+        elif c=="trash-config":
+            if a.action!="status" and not a.yes:raise BMError("Cần --yes.")
+            v=so.trash_config(m,a.action,a.days)
+        elif c=="site-cron-add":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=so.site_cron_add(m,a.domain,a.schedule,a.command)
+        elif c=="site-cron-list":v=so.site_cron_list(m,a.domain)
+        elif c=="site-cron-remove":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=so.site_cron_remove(m,a.domain,a.index)
+        elif c=="db-user-password":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=so.db_user_password(m,a.user,a.host,a.password,a.defaults)
+        elif c=="guard-telegram-set":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sec.telegram_set(m,token=a.token,chat_id=a.chat_id,base=a.base,enabled=(False if a.disable else (True if a.enable else None)))
+        elif c=="guard-telegram-get":v=sec.telegram_get(m)
+        elif c=="guard-telegram-test":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sec.telegram_test(m)
+        elif c=="guard-ssh-alert":
+            if a.action!="status" and not a.yes:raise BMError("Cần --yes.")
+            v=sec.ssh_alert_set(m,a.action)
+        elif c=="expiry-check":v=so.expiry_check(m,a.domain)
+        elif c=="expiry-schedule":
+            if a.action!="status" and not a.yes:raise BMError("Cần --yes.")
+            v=so.expiry_schedule(m,a.action)
         elif c=="register":v=m.register(a.domain,a.path,a.owner)
         elif c=="unregister":
             if not a.yes:raise BMError("Cần --yes (chỉ bỏ đăng ký).")

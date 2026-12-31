@@ -104,6 +104,10 @@ def _settings(m):
                            "user": "", "password": "", "from": "", "tls": True})
     d.setdefault("auto", True)
     d.setdefault("hardening", {})
+    d.setdefault("telegram", {"enabled": False, "token": "", "chat_id": "", "base": "https://api.telegram.org"})
+    d.setdefault("ssh_alert", False)
+    d.setdefault("service_state", {})
+    d["watch"].setdefault("ssh_last", 0)
     return d
 
 
@@ -356,16 +360,110 @@ def _smtp_send(cfg, subject, body):
 def send_alert(m, subject, body, *, force=False):
     st = _settings(m)
     cfg = st.get("alert", {})
-    if not cfg.get("enabled", True) or not cfg.get("to"):
+    tg = st.get("telegram", {})
+    email_on = bool(cfg.get("enabled", True) and cfg.get("to"))
+    tg_on = bool(tg.get("enabled") and tg.get("token") and tg.get("chat_id"))
+    if not email_on and not tg_on:
         m.event("guard-alert-skip", subject[:120])
         return False
+    email_ok = tg_ok = False
+    errors = []
+    if email_on:
+        try:
+            via = _smtp_send(cfg, subject, body)
+            email_ok = True
+            m.event("guard-alert-sent", via + ":" + subject[:80])
+        except Exception as e:
+            errors.append("email: " + str(e)[:120])
+    if tg_on:
+        try:
+            _telegram_send(tg, subject + "\n\n" + body)
+            tg_ok = True
+            m.event("guard-telegram-sent", subject[:80])
+        except Exception as e:
+            errors.append("telegram: " + str(e)[:120])
+    if email_ok or tg_ok:
+        return True
+    m.event("guard-alert-fail", subject[:80] + ": " + "; ".join(errors)[:160])
+    return False
+
+
+def telegram_mask(cfg):
+    out_cfg = dict(cfg or {})
+    if out_cfg.get("token"):
+        out_cfg["token"] = "********"
+    return out_cfg
+
+
+def telegram_get(m):
+    return telegram_mask(_settings(m).get("telegram"))
+
+
+def telegram_set(m, *, token=None, chat_id=None, base=None, enabled=None):
+    if os.geteuid() != 0:
+        raise BMError("Cấu hình Telegram yêu cầu root.")
+    with m.lock():
+        st = _settings(m)
+        cfg = st["telegram"]
+        if token is not None:
+            token = str(token).strip()
+            if token and not re.fullmatch(r"[0-9A-Za-z:_\-]{10,200}", token):
+                raise BMError("Bot token Telegram không hợp lệ.")
+            cfg["token"] = token
+        if chat_id is not None:
+            chat_id = str(chat_id).strip()
+            if chat_id and not re.fullmatch(r"-?\d{1,20}|@[A-Za-z0-9_]{3,64}", chat_id):
+                raise BMError("Chat ID Telegram không hợp lệ (vd 123456789 hoặc @kenh).")
+            cfg["chat_id"] = chat_id
+        if base is not None:
+            base = str(base).strip().rstrip("/")
+            if not re.fullmatch(r"https?://[A-Za-z0-9.\-]+(?::\d{1,5})?", base):
+                raise BMError("API base Telegram không hợp lệ (vd https://api.telegram.org).")
+            cfg["base"] = base
+        if enabled is not None:
+            cfg["enabled"] = bool(enabled)
+        _save_settings(m, st)
+    m.event("guard-telegram-set", cfg.get("chat_id", ""))
+    return telegram_get(m)
+
+
+def _telegram_send(cfg, text):
+    import urllib.request
+    token = str(cfg.get("token", "")).strip()
+    chat_id = str(cfg.get("chat_id", "")).strip()
+    if not token or not chat_id:
+        raise BMError("Chưa cấu hình bot token/chat ID Telegram.")
+    base = str(cfg.get("base") or "https://api.telegram.org").rstrip("/")
+    payload = json.dumps({"chat_id": chat_id, "text": str(text)[:4000],
+                          "disable_web_page_preview": True}).encode("utf-8")
+    req = urllib.request.Request(base + "/bot" + token + "/sendMessage", data=payload,
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        raw = resp.read().decode("utf-8", "replace")
     try:
-        via = _smtp_send(cfg, subject, body)
-    except Exception as e:
-        m.event("guard-alert-fail", subject[:80] + ": " + str(e)[:120])
-        return False
-    m.event("guard-alert-sent", via + ":" + subject[:80])
+        data = json.loads(raw)
+    except ValueError:
+        data = {}
+    if not data.get("ok"):
+        raise BMError("Telegram từ chối: " + str(data.get("description", raw[:120]))[:160])
     return True
+
+
+def telegram_test(m):
+    if os.geteuid() != 0:
+        raise BMError("Gửi thử Telegram yêu cầu root.")
+    cfg = _settings(m).get("telegram", {})
+    if not (cfg.get("enabled") and cfg.get("token") and cfg.get("chat_id")):
+        raise BMError("Telegram chưa bật hoặc chưa đủ token/chat ID.")
+    host = _hostname() if hasattr(os, "uname") else "server"
+    try:
+        _telegram_send(cfg, "[BM-OLS GUARD] Telegram cảnh báo hoạt động\nServer: " + host +
+                       "\nThời điểm: " + now())
+    except Exception as e:
+        m.event("guard-telegram-fail", str(e)[:160])
+        raise BMError("Gửi Telegram thất bại: " + str(e)[:160])
+    m.event("guard-telegram-sent", "test")
+    return {"sent": True, "chat_id": cfg.get("chat_id", "")}
 
 
 def alert_test(m):
@@ -1167,8 +1265,91 @@ def guard_status(m):
     except BMError:
         pass
     return {"daemon": unit, "auto_fix": bool(st.get("auto", True)),
-            "alert": alert_get(m), "blocked_ips": len(st["blocks"]), "sites": rows,
+            "alert": alert_get(m), "telegram": telegram_get(m),
+            "ssh_alert": bool(st.get("ssh_alert", False)),
+            "blocked_ips": len(st["blocks"]), "sites": rows,
             "quarantine_files": len(quarantine_list(m))}
+
+
+def service_watch(m):
+    """Alert when lsws/mariadb stops or recovers."""
+    if os.geteuid() != 0:
+        raise BMError("Theo dõi dịch vụ yêu cầu root.")
+    results = {}
+    alerts = []
+    old_state = dict(_settings(m).get("service_state", {}))
+    for svc in ("lsws", "mariadb"):
+        r = run(["systemctl", "is-active", svc], check=False, timeout=8)
+        state = (r.stdout or b"").decode("utf-8", "replace").strip() or "unknown"
+        results[svc] = state
+        prev = old_state.get(svc)
+        if prev and prev == "active" and state != "active":
+            alerts.append({"service": svc, "event": "down", "state": state})
+            if _mark_once(m, "svc:" + svc + ":down", 1800):
+                send_alert(m, "[BM-OLS GUARD] Dịch vụ ngừng hoạt động: " + svc,
+                           "Dịch vụ " + svc + " trên " + _hostname() + " đang ở trạng thái: " +
+                           state + ".\nThời điểm: " + now())
+        elif prev and prev != "active" and state == "active":
+            alerts.append({"service": svc, "event": "recovered", "state": state})
+            if _mark_once(m, "svc:" + svc + ":up", 600):
+                send_alert(m, "[BM-OLS GUARD] Dịch vụ đã hoạt động lại: " + svc,
+                           "Dịch vụ " + svc + " trên " + _hostname() + " đã hoạt động lại." +
+                           "\nThời điểm: " + now())
+    with m.lock():
+        st = _settings(m)
+        st["service_state"] = results
+        _save_settings(m, st)
+    return {"services": results, "alerts": alerts}
+
+
+def ssh_login_watch(m):
+    """Parse new successful SSH logins from journald; alert each unique login."""
+    if os.geteuid() != 0:
+        raise BMError("Theo dõi đăng nhập SSH yêu cầu root.")
+    logins = []
+    with m.lock():
+        st = _settings(m)
+    last = float(st["watch"].get("ssh_last", 0) or 0)
+    if not last:
+        last = time.time() - 120
+    r = run(["journalctl", "-u", "sshd", "--since", "@" + str(int(last)),
+             "--no-pager", "-o", "short-iso"], check=False, timeout=15)
+    txt = (r.stdout or b"").decode("utf-8", "replace")
+    for line in txt.splitlines():
+        mm = re.search(r"Accepted\s+(\S+)\s+for\s+(\S+)\s+from\s+(\S+)\s+port\s+(\d+)", line)
+        if not mm:
+            continue
+        method, user, ip, port = mm.groups()
+        if not _mark_once(m, "ssh:" + user + ":" + ip, 3600):
+            continue
+        logins.append({"user": user, "ip": ip, "port": port, "method": method})
+        m.event("guard-ssh-login", user + "@" + ip)
+        send_alert(m, "[BM-OLS GUARD] Đăng nhập SSH mới: " + user + "@" + ip,
+                   "Phát hiện đăng nhập SSH thành công.\nUser: " + user + "\nIP: " + ip +
+                   "\nCổng: " + port + "\nPhương thức: " + method + "\nServer: " + _hostname() +
+                   "\nThời điểm: " + now())
+    with m.lock():
+        st2 = _settings(m)
+        st2["watch"]["ssh_last"] = time.time()
+        _save_settings(m, st2)
+    return logins
+
+
+def ssh_alert_set(m, action):
+    if action not in ("on", "off", "status"):
+        raise BMError("Hành động phải là on, off hoặc status.")
+    if action == "status":
+        return {"ssh_alert": bool(_settings(m).get("ssh_alert", False))}
+    if os.geteuid() != 0:
+        raise BMError("Bật/tắt cảnh báo SSH yêu cầu root.")
+    with m.lock():
+        st = _settings(m)
+        st["ssh_alert"] = action == "on"
+        if action == "on" and not float(st["watch"].get("ssh_last", 0) or 0):
+            st["watch"]["ssh_last"] = time.time()
+        _save_settings(m, st)
+    m.event("guard-ssh-alert", action)
+    return {"ssh_alert": action == "on"}
 
 
 def guard_watch_tick(m, full_scan_interval=300):
@@ -1207,6 +1388,20 @@ def guard_watch_tick(m, full_scan_interval=300):
                     _save_settings(m, st2)
             except BMError as e:
                 actions["scan"].append({"domain": d, "error": str(e)[:200]})
+    try:
+        actions["services"] = service_watch(m)
+    except BMError as e:
+        actions["services"] = {"error": str(e)[:200]}
+    try:
+        if _settings(m).get("ssh_alert"):
+            actions["ssh_logins"] = ssh_login_watch(m)
+    except BMError as e:
+        actions["ssh_logins_error"] = str(e)[:200]
+    try:
+        from . import siteops
+        actions["trash_purged"] = siteops.trash_auto_purge(m)
+    except Exception:
+        pass
     return actions
 
 
