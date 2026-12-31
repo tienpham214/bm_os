@@ -1,5 +1,5 @@
 # BM-OLS Manager Pro V2.0 · Independent Edition
-**2.0.0-rc.12 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
+**2.0.0-rc.13 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
 - Website mới có home theo tên miền: `/home/<domain>/public_html`; mỗi website dùng Linux user riêng, home `711`, `wp-config.php` `600`, database/user MariaDB riêng.
 - Mục 51 / lệnh `site-quota DOMAIN --set 500M --yes`: giới hạn dung lượng website bằng user quota của hệ điều hành (cần filesystem bật user quota).
 - Mục 52 / nhóm lệnh `security-*`, `ip-*`, `guard-*`: quét webshell/mã độc, cách ly file, sửa WordPress core, honeypot, chặn IP bằng nftables, email cảnh báo SMTP và giám sát nền systemd. Cấu hình email cần tài khoản SMTP + mật khẩu ứng dụng; xem docs/SECURITY_GUARD.md.

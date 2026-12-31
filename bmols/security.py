@@ -587,6 +587,7 @@ def _scan_tree(docroot, max_file=5 * 1024 * 1024, max_files=30000):
             continue
         scanned += 1
         rel = p.relative_to(docroot).as_posix()
+        in_core = rel.startswith(("wp-admin/", "wp-includes/"))
         reasons = []
         for label, rx in STRONG_PATTERNS:
             if rx.search(text):
@@ -595,7 +596,7 @@ def _scan_tree(docroot, max_file=5 * 1024 * 1024, max_files=30000):
             findings.append({"file": rel, "severity": "critical",
                              "reason": "mã độc/webshell (" + ", ".join(reasons) + ")"})
             continue
-        if p.name.lower() in WEBSHELL_NAMES:
+        if not in_core and p.name.lower() in WEBSHELL_NAMES:
             findings.append({"file": rel, "severity": "critical",
                              "reason": "tên file webshell phổ biến"})
             continue
@@ -606,6 +607,8 @@ def _scan_tree(docroot, max_file=5 * 1024 * 1024, max_files=30000):
         if in_uploads and p.name.lower() != "index.php":
             findings.append({"file": rel, "severity": "critical",
                              "reason": "file PHP thực thi trong wp-content/uploads"})
+            continue
+        if in_core:
             continue
         weak = []
         for label, rx in WEAK_PATTERNS:

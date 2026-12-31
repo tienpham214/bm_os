@@ -90,6 +90,18 @@ class ScanTests(SecurityBase):
             res = sec.security_scan(self.m, "demo.example", fix=False, notify=False)
         self.assertEqual(res["status"], "infected")
 
+    def test_wordpress_core_files_not_flagged(self):
+        doc = self.make_site()
+        core = doc / "wp-includes" / "Text" / "Diff" / "Engine"
+        core.mkdir(parents=True)
+        (core / "shell.php").write_text("<?php echo 1;\n", encoding="utf-8")
+        (doc / "wp-includes" / "class-json.php").write_text("<?php eval('return;');\n", encoding="utf-8")
+        with self.root(), patch.object(sec, "_core_integrity", return_value={"checked": True, "bad": [], "message": "ổn"}):
+            res = sec.security_scan(self.m, "demo.example", fix=False, notify=False)
+        self.assertEqual(res["status"], "clean")
+        self.assertEqual(res["critical"], [])
+        self.assertEqual(res["warnings"], [])
+
 
 class HoneypotTests(SecurityBase):
     def test_honeypot_install_remove(self):
