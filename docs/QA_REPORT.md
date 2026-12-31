@@ -76,3 +76,28 @@ Mỗi dòng trong CSV có ID, nhóm, nhãn, trạng thái, lệnh và giới h�
   `expiry-check --domain example.com` trả hạn qua RDAP (224 ngày); tạo cron `/etc/cron.d/bm-ols-expiry`; email thật vẫn chưa gửi được do thiếu Gmail App Password.
 - Ma trận 318 mục: 142 chưa triển khai, 86 adapter chưa kiểm thử tích hợp, 50 một phần, 40 kiểm thử cục bộ. BM-OLS vẫn **chưa đủ 318 chức năng**.
 - Giới hạn mới: chưa có self-service user (286–318); chưa có bot token Telegram thật; chưa có Gmail App Password; lịch sử SSH/email cần cấu hình thật; direct-IP block dựa trên .htaccess/vhost (mặc định OLS đã trả 404 cho Host IP không khớp vhost).
+
+## Cập nhật 2.0.0-rc.17 → rc.18 (31/12/2026)
+- Thêm module `bmols/extra2.py` và menu chính 54 (15 mục): preload cache website, lịch preload (cron), OPCache trạng thái/xóa cache,
+  kiểm tra tốc độ PHP, bật/tắt `open_basedir` theo website, lịch tự xóa backup hết hạn, xem/đổi hostname,
+  đổi mật khẩu user SSH/SFTP, xem/đặt timeout SSH, xem/đặt port SSH, slow query log database, kiểm tra tốc độ internet,
+  xem `.htaccess`, xem cấu hình MariaDB, xem cấu hình PHP.
+- rc.18 sửa lỗi regex trong `_sshd_set/_sshd_remove`: trước đó xóa `Port 22` hoặc `ClientAliveInterval 120` bị cắt dở dòng;
+  đã sửa để khớp hết dòng, có test hồi quy và kiểm tra `sshd -t` sau khi sửa.
+- Kiểm thử mô phỏng: **136/136 test PASS** (tests/test_extra2_sim.py 18 test mới + 118 test cũ; test_core cần Linux).
+- Kiểm thử live rc.18 trên server 195.181.243.247:
+  - `preload demo.bmols.test`: lấy `/` (sitemap trống) HTTP 200, ghi log `/var/log/bm-ols/preload-demo.bmols.test.log`; lịch preload tạo/xóa file cron đúng.
+  - `php-opcache status`: memory_used 8.62 MB, cached_scripts 0; `reset` reload OLS thành công.
+  - `php-speed --iterations 500000`: PHP 8.3.38, 18.61 ms.
+  - `php-open-basedir demo on`: probe PHP đọc được `open_basedir /home/demo.bmols.test:/tmp:/usr/share/php:/var/lib/php/sessions`, site vẫn HTTP 200; `off` khôi phục, probe đã xóa.
+  - `backup-prune-schedule on --days 90`: tạo `/etc/cron.d/bm-ols-backup-prune`, `off` xóa đúng.
+  - `hostname-show/set`: đọc và đặt lại đúng hostname hiện tại `62bd.s.time4vps.cloud` thành công.
+  - `ssh-password` với user tạm `bmshhtest`: hash `/etc/shadow` đổi từ `!!` sang `$6$`; đã xóa user và home.
+  - `ssh-timeout set 180` → show 180 → `off` về 0; `ssh-port set 22` → `off`; `sshd -t` OK, không còn dòng rác trong `sshd_config`.
+  - `db-slowlog on --seconds 1`: chạy `SELECT SLEEP(1.3)`, file `/var/lib/mysql/62bd-slow.log` ghi đúng Query_time 1.300170 và câu SQL; đã tắt sau test.
+  - `net-speed --size-mb 5`: tải 5 MB từ speed.cloudflare.com, 82.89 Mbps (0.51 s).
+  - `htaccess-show`, `db-config-show`, `php-ini-show`: đọc đúng nội dung `.htaccess`, biến runtime + file cấu hình MariaDB 10.11, giá trị PHP ini và đường dẫn `php.ini`.
+  - `site-log demo access/error`: xem access log 3 dòng HTTP 200; error log trống do không có lỗi.
+  - Cuối test: `demo.bmols.test` HTTP 200, phiên bản `2.0.0-rc.18`, không còn user tạm, cron tạm, `ClientAliveInterval`/`Port` thêm bởi test, slow log tắt.
+- Ma trận 318 mục: **122 chưa triển khai, 86 adapter chưa kiểm thử tích hợp, 56 một phần, 54 kiểm thử cục bộ**. BM-OLS vẫn **chưa đủ 318 chức năng**.
+- Giới hạn rc.18: `ssh-port` đã sửa cấu hình/reload nhưng chưa test đổi sang cổng khác và đăng nhập lại (cần mở firewall/SELinux); `db-slowlog` chỉ bật runtime, chỉ slow query log, không bật general log; `db-config-show`/`htaccess-show`/`php-ini-show` mới đọc, chưa sửa tự do; `preload` demo không có sitemap nên chỉ tải trang chủ (sitemap được test bằng mock).

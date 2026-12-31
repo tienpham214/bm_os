@@ -86,3 +86,19 @@ rc.16 (31/12/2026):
   - ssh login alert: guard-ssh-alert on; guard-watch --once detected real root SSH login, event guard-ssh-login; email attempt failed (no Gmail App Password)
   - expiry-check --domain example.com: RDAP expiry found (224 days); expiry-schedule on created /etc/cron.d/bm-ols-expiry
   - final: demo HTTP 200, security-scan demo clean, sites=[demo.bmols.test], trash empty, bm-ols 2.0.0-rc.16
+
+rc.17 → rc.18 (31/12/2026):
+- Simulation tests: 136/136 PASS (tests/test_extra2_sim.py 18 + test_siteops_sim 25 + test_security_sim 19 + test_menu_sim + test_cli_sim + test_more_sim + test_server_sim).
+- Live rc.18 on 195.181.243.247:
+  - preload demo: / HTTP 200, log written; preload-schedule on/off cron created/removed
+  - php-opcache status available, memory_used 8.62 MB; reset reload OLS OK
+  - php-speed 500k iterations: 18.61 ms (PHP 8.3.38)
+  - php-open-basedir demo on: probe read open_basedir /home/demo.bmols.test:/tmp:/usr/share/php:/var/lib/php/sessions, site 200; off restored
+  - backup-prune-schedule on --days 90 created cron; off removed
+  - hostname-show/set: set current hostname 62bd.s.time4vps.cloud OK
+  - ssh-password temp user: shadow hash !! -> $6$; user deleted
+  - ssh-timeout set 180 -> show 180 -> off 0; ssh-port set 22 -> off; sshd -t OK after regex fix
+  - db-slowlog on 1s: SELECT SLEEP(1.3) recorded Query_time 1.300170; off after test
+  - net-speed 5 MB: 82.89 Mbps (0.51 s)
+  - htaccess-show, db-config-show, php-ini-show read OK; site-log access/error OK
+  - final: demo HTTP 200, version 2.0.0-rc.18, temp user/cron/probe removed

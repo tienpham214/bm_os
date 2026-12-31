@@ -1,7 +1,8 @@
 A - Adapter chưa kiểm thử tích hợp: 86
-L - Kiểm thử cục bộ: 40
-N - Chưa triển khai: 142
-P - Một phần / thay thế: 50
+L - Kiểm thử cục bộ: 54
+N - Chưa triển khai: 122
+P - Một phần / thay thế: 56
 TOTAL: 318
 Cập nhật 2.0.0-rc.15: bổ sung menu 52 (security-scan, security-baseline, security-honeypot, ip-block/unblock/list/unblock-all, guard-alert-set/test, guard-daemon, guard-watch, guard-status, guard-auto, guard-harden, guard-quarantine). Đã test live một phần trên server 195.181.243.247; xem docs/SECURITY_GUARD.md.
 Cập nhật 2.0.0-rc.16: bổ sung menu 53 và lệnh nền: hsts, badbot, aicrawler, direct-ip-block, site-lock, guard-telegram-set/get/test, guard-ssh-alert, expiry-check/schedule, site-log-query, site-source-size/clear, trash-list/site/restore/purge/config, site-cron-add/list/remove, db-user-password; service_watch trong guard-watch. Đã test live trên server 195.181.243.247 (xem docs/QA_REPORT.md mục rc.16). Chưa đủ 318 chức năng; còn 142 mục N và 86 mục A.
+Cập nhật 2.0.0-rc.17 → rc.18: bổ sung module extra2.py, menu chính 54 và lệnh: preload, preload-schedule, php-opcache, php-speed, php-open-basedir, backup-prune-schedule, hostname-show/set, ssh-password, ssh-timeout, ssh-port, db-slowlog, net-speed, htaccess-show, db-config-show, php-ini-show. Đã test live trên server 195.181.243.247 (xem docs/QA_REPORT.md mục rc.18). Ma trận hiện tại: N122, A86, P56, L54. Chưa đủ 318 chức năng; còn 122 mục N, 86 mục A và 56 mục P.
