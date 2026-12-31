@@ -794,6 +794,9 @@ def security_scan(m, d, fix=False, notify=True):
     crit = [f for f in findings if f["severity"] == "critical"]
     suspicious = [f for f in findings if f["severity"] == "warning"]
     infected = bool(crit) or bool(core.get("bad"))
+    initial_status = "infected" if infected else ("suspicious" if suspicious else "clean")
+    detected = {"status": initial_status, "critical": [dict(f) for f in crit],
+                "warnings": [dict(f) for f in suspicious], "core_bad": list(core.get("bad", []))}
     actions = {"quarantined": [], "core_repaired": False, "wp_config_restored": False,
                "php_killed": False, "baseline_updated": False}
     if fix and infected:
@@ -881,25 +884,31 @@ def security_scan(m, d, fix=False, notify=True):
     result = {
         "domain": d, "path": s["path"], "scanned_php": scanned,
         "status": "infected" if infected else ("suspicious" if suspicious else "clean"),
+        "detected": detected,
         "critical": crit, "warnings": suspicious,
         "core": core, "actions": actions,
     }
-    fp_src = json.dumps({"crit": [(f["file"], f["reason"]) for f in crit],
-                         "core": core.get("bad", []),
-                         "warn": [(f["file"], f["reason"]) for f in suspicious]}, sort_keys=True)
+    fp_src = json.dumps({"crit": [(f["file"], f["reason"]) for f in detected["critical"]],
+                         "core": detected["core_bad"],
+                         "warn": [(f["file"], f["reason"]) for f in detected["warnings"]]}, sort_keys=True)
     fp = hashlib.sha256(fp_src.encode()).hexdigest()[:16]
-    if notify and (infected or suspicious):
+    if notify and initial_status != "clean":
         st = _settings(m)
         old = st.get("incidents", {}).get(d, {})
         should = (old.get("fp") != fp) or fix
-        if should and _mark_once(m, "scan:" + d + ":" + fp, 1800 if not infected else 600):
+        if should and _mark_once(m, "scan:" + d + ":" + fp, 1800 if initial_status != "infected" else 600):
             result["alerted"] = _send_scan_alert(m, d, result, fp)
-            with m.lock():
-                st2 = _settings(m)
-                st2["incidents"][d] = {"fp": fp, "at": now(), "status": result["status"]}
-                _save_settings(m, st2)
         else:
             result["alerted"] = False
+    with m.lock():
+        st2 = _settings(m)
+        inc = st2["incidents"].setdefault(d, {})
+        inc["at"] = now()
+        inc["status"] = result["status"]
+        if initial_status != "clean":
+            inc["fp"] = fp
+            inc["detected"] = initial_status
+        _save_settings(m, st2)
     m.event("guard-scan", d + ":" + result["status"] + (":fix" if fix else ""))
     return result
 
@@ -919,10 +928,14 @@ def security_baseline_silent(m, d, docroot):
 
 
 def _send_scan_alert(m, d, result, fp):
-    critical = result["critical"]
-    core_bad = result["core"].get("bad", [])
+    det = result.get("detected") or {}
+    critical = det.get("critical", result["critical"])
+    core_bad = det.get("core_bad", result["core"].get("bad", []))
+    warnings = det.get("warnings", result["warnings"])
+    det_status = det.get("status", result["status"])
     lines = [f"Website: {d}",
-             f"Trạng thái: {result['status']}",
+             f"Trạng thái phát hiện: {det_status}",
+             f"Trạng thái sau xử lý: {result['status']}",
              f"Đường dẫn: {result['path']}",
              f"Thời điểm: {now()}",
              f"Server: {_hostname()}",
@@ -938,9 +951,9 @@ def _send_scan_alert(m, d, result, fp):
         lines.append("LỖI TOÀN VẸN WORDPRESS CORE:")
         for b in core_bad[:15]:
             lines.append(" - " + b)
-    if result["warnings"]:
+    if warnings:
         lines.append("CẢNH BÁO (cần kiểm tra thủ công):")
-        for f in result["warnings"][:20]:
+        for f in warnings[:20]:
             lines.append(" - " + f["file"] + ": " + f["reason"])
     a = result["actions"]
     lines.append("")
@@ -953,7 +966,7 @@ def _send_scan_alert(m, d, result, fp):
         lines.append(" - Thư mục cách ly: /var/lib/bm-ols/security/quarantine/" + d)
     lines.append("")
     lines.append("Khuyến nghị: kiểm tra plugin/theme, đổi mật khẩu admin/DB, bật backup định kỳ và xem lại log website.")
-    subj = ("[BM-OLS GUARD] Website " + d + " nhiễm mã độc" if result["status"] == "infected"
+    subj = ("[BM-OLS GUARD] Website " + d + " nhiễm mã độc" if det_status == "infected"
             else "[BM-OLS GUARD] Cảnh báo mã đáng ngờ - " + d)
     return send_alert(m, subj, "\n".join(lines))
 
@@ -1142,9 +1155,10 @@ def guard_status(m):
     for s in m.rows("sites"):
         d = s["domain"]
         bfile, _ = _baseline_paths(m, d)
+        last_ts = st["watch"]["last_scan"].get(d, "")
         rows.append({"domain": d, "honeypot": bool(st["honeypot"].get(d)),
                      "baseline": bfile.is_file(),
-                     "last_scan": st["watch"]["last_scan"].get(d, ""),
+                     "last_scan": dt_from_ts(float(last_ts)) if last_ts else "",
                      "last_status": st["incidents"].get(d, {}).get("status", "")})
     unit = "missing"
     try:

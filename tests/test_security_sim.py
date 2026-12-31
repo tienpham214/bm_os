@@ -53,6 +53,7 @@ class ScanTests(SecurityBase):
             self.assertTrue(mail.called)
             res2 = sec.security_scan(self.m, "demo.example", fix=True, notify=True)
         self.assertEqual(res2["status"], "clean")
+        self.assertEqual(res2["detected"]["status"], "infected")
         self.assertFalse(shell.exists())
         self.assertIn("wp-content/uploads/evil.php", res2["actions"]["quarantined"])
         rows = sec.quarantine_list(self.m, "demo.example")
