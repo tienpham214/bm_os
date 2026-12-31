@@ -8,6 +8,7 @@ from . import more as mo
 from . import server as sv
 from . import security as sec
 from . import siteops as so
+from . import extra2 as ex2
 
 ERRORS = (BMError, OSError, sqlite3.Error, ValueError, KeyError)
 
@@ -165,6 +166,7 @@ MAIN_ITEMS=[
  ("51","Website: giới hạn dung lượng (quota)"),
  ("52","Bảo mật: diệt virus, IP, honeypot, cảnh báo"),
  ("53","Website: thùng rác, cron, mã nguồn, log"),
+ ("54","Hệ thống: preload, PHP, SSH, DB, tốc độ"),
 ]
 
 WP_ITEMS=[
@@ -312,6 +314,24 @@ SITE_ITEMS=[
  ("10","Xóa sạch mã nguồn (giữ thư mục)"),
  ("11","Tìm trong access/error log"),
  ("12","Đổi mật khẩu user database"),
+]
+
+SYS2_ITEMS=[
+ ("01","Preload cache website"),
+ ("02","Bật/tắt lịch preload (cron)"),
+ ("03","OPCache: trạng thái / xóa cache"),
+ ("04","Kiểm tra tốc độ PHP"),
+ ("05","Bật/tắt open_basedir theo website"),
+ ("06","Bật/tắt lịch tự xóa backup hết hạn"),
+ ("07","Xem/đổi hostname"),
+ ("08","Đổi mật khẩu user SSH/SFTP"),
+ ("09","Xem/đặt timeout SSH"),
+ ("10","Xem/đặt port SSH"),
+ ("11","Slow query log database"),
+ ("12","Kiểm tra tốc độ internet"),
+ ("13","Xem .htaccess website"),
+ ("14","Xem cấu hình MariaDB"),
+ ("15","Xem cấu hình PHP"),
 ]
 
 def _pause(c): c.ask("Enter để tiếp tục",default="")
@@ -996,6 +1016,93 @@ def menu_siteops(m,c):
         except ERRORS as e: c.print("Lỗi: "+str(e))
         _pause(c)
 
+def menu_sys2(m,c):
+    while True:
+        c.options("HỆ THỐNG: PRELOAD, PHP, SSH, DB, TỐC ĐỘ",SYS2_ITEMS,1)
+        ch=_choose(c,"Chọn (vd 1)",SYS2_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01":
+                d=_pick_site(m,c)
+                if d:
+                    n=c.ask("Số URL tối đa",default="50").strip() or "50"
+                    if c.confirm("Preload cache cho "+d+"?"): c.show(ex2.preload_site(m,d,n))
+            elif ch=="02":
+                d=_pick_site(m,c)
+                if d:
+                    c.show(ex2.preload_schedule(m,d,"status"))
+                    act=c.ask("Hành động",choices=["on","off","status"],default="status")
+                    if act=="status": c.show(ex2.preload_schedule(m,d,"status"))
+                    else:
+                        h=c.ask("Giờ chạy (0-23)",default="4"); mi=c.ask("Phút (0-59)",default="0")
+                        if c.confirm(("Đặt" if act=="on" else "Tắt")+" lịch preload cho "+d+"?"):
+                            c.show(ex2.preload_schedule(m,d,act,h,mi))
+            elif ch=="03":
+                c.show(ex2.php_opcache(m,"status"))
+                if c.confirm("Xóa cache OPCache (reload OLS)?"): c.show(ex2.php_opcache(m,"reset"))
+            elif ch=="04":
+                if c.confirm("Chạy benchmark PHP?"): c.show(ex2.php_speed())
+            elif ch=="05":
+                d=_pick_site(m,c)
+                if d:
+                    c.show(ex2.php_open_basedir(m,d,"status"))
+                    act=c.ask("Hành động",choices=["on","off","status"],default="status")
+                    if act!="status" and c.confirm(("Bật" if act=="on" else "Tắt")+" open_basedir cho "+d+"?"):
+                        c.show(ex2.php_open_basedir(m,d,act))
+            elif ch=="06":
+                c.show(ex2.backup_prune_schedule(m,"status"))
+                act=c.ask("Hành động",choices=["on","off","status"],default="status")
+                if act=="status": c.show(ex2.backup_prune_schedule(m,"status"))
+                else:
+                    days=c.ask("Xóa backup cũ hơn bao nhiêu ngày",default="30")
+                    if c.confirm(("Bật" if act=="on" else "Tắt")+" lịch tự xóa backup?"):
+                        c.show(ex2.backup_prune_schedule(m,act,days))
+            elif ch=="07":
+                c.show(ex2.hostname_get())
+                name=c.ask("Hostname mới (trống = giữ nguyên)",default="").strip()
+                if name and c.confirm("Đổi hostname thành "+name+"?"): c.show(ex2.hostname_set(m,name))
+            elif ch=="08":
+                user=_ask_text(c,"User SSH/SFTP")
+                pw=c.ask("Mật khẩu mới (>=12 ký tự)",default="",password=True)
+                if c.confirm("Đổi mật khẩu user "+user+"?"): c.show(ex2.ssh_password(m,user,pw))
+            elif ch=="09":
+                c.show(ex2.ssh_timeout(m,"show"))
+                act=c.ask("Hành động",choices=["set","off","show"],default="show")
+                if act=="show": c.show(ex2.ssh_timeout(m,"show"))
+                elif act=="off":
+                    if c.confirm("Tắt timeout SSH (xóa ClientAliveInterval)?"): c.show(ex2.ssh_timeout(m,"off"))
+                else:
+                    sec_=c.ask("Timeout giây (30-3600)",default="300")
+                    if c.confirm("Đặt timeout SSH "+sec_+" giây?"): c.show(ex2.ssh_timeout(m,"set",sec_))
+            elif ch=="10":
+                c.show(ex2.ssh_port(m,"show"))
+                act=c.ask("Hành động",choices=["set","off","show"],default="show")
+                if act=="show": c.show(ex2.ssh_port(m,"show"))
+                elif act=="off":
+                    if c.confirm("Bỏ cấu hình Port riêng (về mặc định 22)?"): c.show(ex2.ssh_port(m,"off"))
+                else:
+                    port=c.ask("Port SSH (1-65535)",default="22")
+                    if c.confirm("Đặt port SSH "+port+" (nhớ mở firewall trước khi đăng nhập lại)?"): c.show(ex2.ssh_port(m,"set",port))
+            elif ch=="11":
+                c.show(ex2.db_slowlog(m,"status"))
+                act=c.ask("Hành động",choices=["status","on","off","view"],default="status")
+                if act=="on":
+                    sec_=c.ask("Ngưỡng giây",default="2")
+                    if c.confirm("Bật slow query log (ngưỡng "+sec_+"s)?"): c.show(ex2.db_slowlog(m,"on",sec_))
+                elif act=="off":
+                    if c.confirm("Tắt slow query log?"): c.show(ex2.db_slowlog(m,"off"))
+                elif act=="view": c.show(ex2.db_slowlog(m,"view",lines=_ask_lines(c)))
+                else: c.show(ex2.db_slowlog(m,"status"))
+            elif ch=="12":
+                if c.confirm("Đo tốc độ internet (tải 5MB)?"): c.show(ex2.net_speed())
+            elif ch=="13":
+                d=_pick_site(m,c)
+                if d: c.show(ex2.htaccess_show(m,d))
+            elif ch=="14": c.show(ex2.db_config_show())
+            elif ch=="15": c.show(ex2.php_ini_show())
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
 MAIN_ACTIONS={
  "01":h_server,"02":h_sites,"03":h_create_wp,"04":h_create_static,"05":h_info,"06":h_check,"07":h_delete,
  "08":menu_wp,"09":h_search,"10":h_vhost_list,"11":h_ols_test,"12":h_vhost_create,"13":h_register,
@@ -1007,6 +1114,7 @@ MAIN_ACTIONS={
  "39":h_backup_delete,"40":h_log_clear,"41":h_log_follow,
  "42":h_ssl_delete,"43":h_ssl_expand,"44":menu_domain,"45":menu_dbx,"46":menu_backx,
  "47":menu_disk,"48":menu_phpx,"49":menu_res,"50":menu_sec,"51":h_quota,"52":h_guard,"53":menu_siteops,
+ "54":menu_sys2,
 }
 
 def _menu(m,c):
@@ -1162,6 +1270,22 @@ def parser():
     q=cmd("guard-ssh-alert","action");q.add_argument("--yes",action="store_true")
     q=cmd("expiry-check");q.add_argument("--domain",action="append",default=[])
     q=cmd("expiry-schedule","action");q.add_argument("--yes",action="store_true")
+    q=cmd("preload","domain");q.add_argument("--max-urls",type=int,default=50);q.add_argument("--yes",action="store_true")
+    q=cmd("preload-schedule","domain","action");q.add_argument("--hour",default="4");q.add_argument("--minute",default="0");q.add_argument("--yes",action="store_true")
+    q=cmd("php-opcache","action");q.add_argument("--yes",action="store_true")
+    q=cmd("php-speed");q.add_argument("--iterations",type=int,default=1500000)
+    q=cmd("php-open-basedir","domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("backup-prune-schedule","action");q.add_argument("--days",type=int,default=30);q.add_argument("--yes",action="store_true")
+    cmd("hostname-show")
+    q=cmd("hostname-set","name");q.add_argument("--yes",action="store_true")
+    q=cmd("ssh-password","user");q.add_argument("--password",required=True);q.add_argument("--yes",action="store_true")
+    q=cmd("ssh-timeout","action");q.add_argument("--seconds",type=int);q.add_argument("--yes",action="store_true")
+    q=cmd("ssh-port","action");q.add_argument("--port",type=int);q.add_argument("--yes",action="store_true")
+    q=cmd("db-slowlog","action");q.add_argument("--seconds",type=float);q.add_argument("--lines",type=int,default=100);q.add_argument("--defaults",default="/root/bm-db.cnf");q.add_argument("--yes",action="store_true")
+    q=cmd("net-speed");q.add_argument("--size-mb",type=int,default=5)
+    cmd("htaccess-show","domain")
+    q=cmd("db-config-show");q.add_argument("--defaults",default="/root/bm-db.cnf")
+    cmd("php-ini-show")
     return p
 
 def main():
@@ -1255,6 +1379,42 @@ def main():
         elif c=="expiry-schedule":
             if a.action!="status" and not a.yes:raise BMError("Cần --yes.")
             v=so.expiry_schedule(m,a.action)
+        elif c=="preload":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=ex2.preload_site(m,a.domain,a.max_urls)
+        elif c=="preload-schedule":
+            if a.action!="status" and not a.yes:raise BMError("Cần --yes.")
+            v=ex2.preload_schedule(m,a.domain,a.action,a.hour,a.minute)
+        elif c=="php-opcache":
+            if a.action=="reset" and not a.yes:raise BMError("Cần --yes.")
+            v=ex2.php_opcache(m,a.action)
+        elif c=="php-speed":v=ex2.php_speed(a.iterations)
+        elif c=="php-open-basedir":
+            if a.action!="status" and not a.yes:raise BMError("Cần --yes.")
+            v=ex2.php_open_basedir(m,a.domain,a.action)
+        elif c=="backup-prune-schedule":
+            if a.action!="status" and not a.yes:raise BMError("Cần --yes.")
+            v=ex2.backup_prune_schedule(m,a.action,a.days)
+        elif c=="hostname-show":v=ex2.hostname_get()
+        elif c=="hostname-set":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=ex2.hostname_set(m,a.name)
+        elif c=="ssh-password":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=ex2.ssh_password(m,a.user,a.password)
+        elif c=="ssh-timeout":
+            if a.action in ("set","off") and not a.yes:raise BMError("Cần --yes.")
+            v=ex2.ssh_timeout(m,a.action,a.seconds)
+        elif c=="ssh-port":
+            if a.action in ("set","off") and not a.yes:raise BMError("Cần --yes.")
+            v=ex2.ssh_port(m,a.action,a.port)
+        elif c=="db-slowlog":
+            if a.action in ("on","off") and not a.yes:raise BMError("Cần --yes.")
+            v=ex2.db_slowlog(m,a.action,a.seconds,a.lines,a.defaults)
+        elif c=="net-speed":v=ex2.net_speed(m,a.size_mb)
+        elif c=="htaccess-show":v=ex2.htaccess_show(m,a.domain)
+        elif c=="db-config-show":v=ex2.db_config_show(a.defaults)
+        elif c=="php-ini-show":v=ex2.php_ini_show()
         elif c=="register":v=m.register(a.domain,a.path,a.owner)
         elif c=="unregister":
             if not a.yes:raise BMError("Cần --yes (chỉ bỏ đăng ký).")
