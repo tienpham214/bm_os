@@ -465,6 +465,12 @@ def site_fix_perms(m, d):
             os.chmod(home, 0o755)
         except OSError:
             pass
+    logdir = Path("/var/log/bm-ols") / d
+    if logdir.is_dir():
+        try:
+            os.chmod(logdir, 0o755)
+        except OSError:
+            pass
     dirs = files = 0
     for base, dnames, fnames in os.walk(root):
         bp = Path(base)

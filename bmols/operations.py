@@ -323,7 +323,8 @@ def create_vhost(m,d):
     sock="bm-"+hashlib.sha256(d.encode()).hexdigest()[:16]+".sock"
     logs=Path("/var/log/bm-ols")/d
     logs.mkdir(parents=True,exist_ok=True);os.chmod(logs.parent,0o755)
-    os.chown(logs,u.pw_uid,u.pw_gid);os.chmod(logs,0o750)
+    # OLS workers run as lswrkr, not the site owner; the log dir must stay traversable for them.
+    os.chmod(logs,0o755)
     created_dir=not vhdir.exists();vhdir.mkdir(parents=True,exist_ok=True);os.chmod(vhdir,0o755)
     old_vhconf=vhconf.read_bytes() if vhconf.is_file() else None
     vh_text=f"""{marker}
