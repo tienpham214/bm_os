@@ -139,7 +139,7 @@ class Codes(Base):
         self.assertEqual(cli._norm_code("0", codes), "00")
         self.assertEqual(cli._norm_code("00", codes), "00")
         self.assertEqual(cli._norm_code("", codes), "00")
-        for bad in ("51", "-1", "abc", "1.5", "99"):
+        for bad in ("-1", "abc", "1.5", "99"):
             self.assertIsNone(cli._norm_code(bad, codes), bad)
 
     def test_choose_accepts_short_and_long(self):

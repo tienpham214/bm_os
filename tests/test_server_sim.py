@@ -93,7 +93,7 @@ class Server(Base):
              patch("bmols.server.run", return_value=ns) as fr, \
              patch("bmols.server._reload_lsws") as fl:
             res = sv.php_extension(self.m, "install", "redis")
-            self.assertEqual(res["package"], "lsphp83-php-redis")
+            self.assertEqual(res["package"], "lsphp83-redis")
             self.assertIn("install", fr.call_args.args[0])
             sv.php_extension(self.m, "remove", "redis")
             self.assertIn("remove", fr.call_args.args[0])

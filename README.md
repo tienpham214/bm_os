@@ -1,7 +1,8 @@
 # BM-OLS Manager Pro V2.0 · Independent Edition
-**2.0.0-rc.11 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
+**2.0.0-rc.12 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
 - Website mới có home theo tên miền: `/home/<domain>/public_html`; mỗi website dùng Linux user riêng, home `711`, `wp-config.php` `600`, database/user MariaDB riêng.
 - Mục 51 / lệnh `site-quota DOMAIN --set 500M --yes`: giới hạn dung lượng website bằng user quota của hệ điều hành (cần filesystem bật user quota).
+- Mục 52 / nhóm lệnh `security-*`, `ip-*`, `guard-*`: quét webshell/mã độc, cách ly file, sửa WordPress core, honeypot, chặn IP bằng nftables, email cảnh báo SMTP và giám sát nền systemd. Cấu hình email cần tài khoản SMTP + mật khẩu ứng dụng; xem docs/SECURITY_GUARD.md.
 
 BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật bên ngoài. Mã do TienPV viết lại; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
 
@@ -11,7 +12,7 @@ BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScri
 - Không dùng Docker; SSH CLI khởi chạy khi cần. Web panel tùy chọn, chỉ đọc, một worker, localhost. Chưa benchmark RAM trên VPS.
 - Không chạy song song installer khác. Nếu đã từng chạy installer dở dang, DB root có thể không còn quyền. Không reset DB hoặc xóa user. Cần quyền đăng nhập MariaDB hợp lệ từ admin hiện tại.
 - Các tác vụ cần root manager, nhưng WP-CLI và dump/tar website chạy dưới UID của chủ website, không dùng --allow-root. Chỉ user Linux UID >=1000.
-- **Đã có tạo website WordPress một bước: Linux user, docroot, database + DB user, WP-CLI download/config/install, vhost OLS + listener HTTP, reload OLS. HTTPS binding, import live, lịch tự động, firewall, monitoring realtime chưa có.**
+- **Đã có tạo website WordPress một bước: Linux user, docroot, database + DB user, WP-CLI download/config/install, vhost OLS + listener HTTP, reload OLS. HTTPS binding, import live, lịch tự động chưa có. Bảo mật có mục 52 (quét virus, honeypot, chặn IP, cảnh báo email, giám sát nền); chưa có antivirus YARA/ClamAV chuyên dụng, 2FA, chặn quốc gia, ModSecurity.**
 
 ## 2. Cài nhanh (một lệnh)
 ```bash

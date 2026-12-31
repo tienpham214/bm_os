@@ -6,6 +6,7 @@ from . import operations as op
 from . import extra as ex
 from . import more as mo
 from . import server as sv
+from . import security as sec
 
 ERRORS = (BMError, OSError, sqlite3.Error, ValueError, KeyError)
 
@@ -161,6 +162,7 @@ MAIN_ITEMS=[
  ("49","Tài nguyên: TOP / mạng"),
  ("50","Bảo mật: hotlink & quyền"),
  ("51","Website: giới hạn dung lượng (quota)"),
+ ("52","Bảo mật: diệt virus, IP, honeypot, cảnh báo"),
 ]
 
 WP_ITEMS=[
@@ -264,6 +266,25 @@ SEC_ITEMS=[
  ("02","Thêm domain bypass hotlink"),
  ("03","Redirect HTTPS (on/off)"),
  ("04","Sửa quyền docroot"),
+]
+
+GUARD_ITEMS=[
+ ("01","Quét virus/webshell tất cả website"),
+ ("02","Quét + tự xử lý (cách ly/sửa core)"),
+ ("03","Bật/tắt honeypot website"),
+ ("04","Chặn IP thủ công"),
+ ("05","Mở khóa IP"),
+ ("06","Danh sách IP đang chặn"),
+ ("07","Mở khóa tất cả IP"),
+ ("08","Cấu hình email cảnh báo"),
+ ("09","Gửi email cảnh báo thử"),
+ ("10","Bật/tắt giám sát nền (daemon)"),
+ ("11","Trạng thái bảo mật"),
+ ("12","Tạo baseline file sạch"),
+ ("13","Bật/tắt bảo vệ .htaccess"),
+ ("14","Xem file đã cách ly"),
+ ("15","Bật/tắt tự động xử lý"),
+ ("16","Xem sự cố bảo mật gần đây"),
 ]
 
 def _pause(c): c.ask("Enter để tiếp tục",default="")
@@ -784,6 +805,74 @@ def menu_sec(m,c):
         except ERRORS as e: c.print("Lỗi: "+str(e))
         _pause(c)
 
+def h_guard(m,c):
+    while True:
+        c.options("BẢO MẬT: DIỆT VIRUS & CHẶN TẤN CÔNG",GUARD_ITEMS,2)
+        ch=_choose(c,"Chọn (vd 1)",GUARD_ITEMS)
+        if ch=="00": return
+        try:
+            if ch=="01":
+                c.show(sec.security_scan_all(m,fix=False,notify=False))
+            elif ch=="02":
+                if c.confirm("Quét và TỰ XỬ LÝ tất cả website (cách ly file mã độc, sửa core, chặn IP)?"):
+                    c.show(sec.security_scan_all(m,fix=True,notify=True))
+            elif ch=="03":
+                d=_pick_site(m,c)
+                if d:
+                    act=c.ask("Bật hay tắt honeypot",choices=["on","off"],default="on")
+                    if c.confirm(("Bật" if act=="on" else "Tắt")+" honeypot cho "+d+"?"):
+                        c.show(sec.honeypot_set(m,d,act))
+            elif ch=="04":
+                ip=c.ask("Địa chỉ IP cần chặn").strip()
+                if ip:
+                    mins=c.ask("Số phút (0 = vĩnh viễn)",default="1440").strip() or "1440"
+                    reason=c.ask("Lý do",default="manual").strip() or "manual"
+                    if c.confirm("Chặn IP "+ip+" trong "+mins+" phút?"):
+                        c.show(sec.ip_block(m,ip,reason,int(mins)))
+            elif ch=="05":
+                ip=c.ask("Địa chỉ IP cần mở khóa").strip()
+                if ip and c.confirm("Mở khóa IP "+ip+"?"): c.show(sec.ip_unblock(m,ip))
+            elif ch=="06": c.show(sec.ip_list(m))
+            elif ch=="07":
+                if c.confirm("Mở khóa TẤT CẢ IP đang bị chặn?"): c.show(sec.ip_unblock_all(m))
+            elif ch=="08":
+                c.show(sec.alert_get(m))
+                to=_ask_text(c,"Email nhận cảnh báo (vd viettienpham.90@gmail.com)")
+                user=c.ask("Tài khoản Gmail/SMTP gửi",default=to).strip() or to
+                pw=c.ask("Mật khẩu ứng dụng SMTP (trống = giữ nguyên)",default="",password=True)
+                host=c.ask("SMTP host",default="smtp.gmail.com").strip() or "smtp.gmail.com"
+                port=c.ask("SMTP port",default="587").strip() or "587"
+                if c.confirm("Lưu cấu hình cảnh báo email tới "+to+"?"):
+                    c.show(sec.alert_set(m,to=to,host=host,port=int(port),user=user,password=pw or None,sender=user,enabled=True))
+            elif ch=="09": c.show(sec.alert_test(m))
+            elif ch=="10":
+                act=c.ask("Hành động",choices=["on","off","status"],default="status")
+                if act=="on":
+                    if c.confirm("Bật giám sát nền tự động (systemd bm-ols-guard)?"): c.show(sec.daemon_set(m,"on"))
+                elif act=="off":
+                    if c.confirm("Tắt giám sát nền?"): c.show(sec.daemon_set(m,"off"))
+                else: c.show(sec.daemon_set(m,"status"))
+            elif ch=="11": c.show(sec.guard_status(m))
+            elif ch=="12":
+                d=_pick_site(m,c)
+                if d and c.confirm("Tạo baseline file sạch cho "+d+"?"): c.show(sec.security_baseline(m,d))
+            elif ch=="13":
+                d=_pick_site(m,c)
+                if d:
+                    act=c.ask("Bật hay tắt bảo vệ .htaccess",choices=["on","off","status"],default="on")
+                    if act=="status": c.show(sec.harden_set(m,d,"status"))
+                    elif c.confirm(("Bật" if act=="on" else "Tắt")+" bảo vệ .htaccess cho "+d+"?"):
+                        c.show(sec.harden_set(m,d,act))
+            elif ch=="14": c.show(sec.quarantine_list(m))
+            elif ch=="15":
+                act=c.ask("Tự động xử lý khi phát hiện mã độc",choices=["on","off"],default="on")
+                if c.confirm("Chuyển tự động xử lý sang "+act+"?"): c.show(sec.guard_auto_set(m,act=="on"))
+            elif ch=="16":
+                rows=[r for r in m.rows("events") if r["action"].startswith(("guard","ip-"))][:30]
+                c.show(rows)
+        except ERRORS as e: c.print("Lỗi: "+str(e))
+        _pause(c)
+
 MAIN_ACTIONS={
  "01":h_server,"02":h_sites,"03":h_create_wp,"04":h_create_static,"05":h_info,"06":h_check,"07":h_delete,
  "08":menu_wp,"09":h_search,"10":h_vhost_list,"11":h_ols_test,"12":h_vhost_create,"13":h_register,
@@ -794,7 +883,7 @@ MAIN_ACTIONS={
  "34":h_db_drop,"35":h_db_users,"36":h_db_opt_all,"37":h_db_repair_all,"38":h_db_exec,
  "39":h_backup_delete,"40":h_log_clear,"41":h_log_follow,
  "42":h_ssl_delete,"43":h_ssl_expand,"44":menu_domain,"45":menu_dbx,"46":menu_backx,
- "47":menu_disk,"48":menu_phpx,"49":menu_res,"50":menu_sec,"51":h_quota,
+ "47":menu_disk,"48":menu_phpx,"49":menu_res,"50":menu_sec,"51":h_quota,"52":h_guard,
 }
 
 def _menu(m,c):
@@ -879,6 +968,21 @@ def parser():
     q=cmd("hotlink","domain","action");q.add_argument("--yes",action="store_true")
     q=cmd("hotlink-bypass","domain","alias");q.add_argument("--yes",action="store_true")
     q=cmd("site-fix-perms","domain");q.add_argument("--yes",action="store_true")
+    q=cmd("security-scan");q.add_argument("domain",nargs="?");q.add_argument("--fix",action="store_true");q.add_argument("--yes",action="store_true")
+    cmd("security-baseline","domain")
+    q=cmd("security-honeypot","domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("ip-block","ip");q.add_argument("--minutes",type=int,default=1440);q.add_argument("--reason",default="manual");q.add_argument("--yes",action="store_true")
+    q=cmd("ip-unblock","ip");q.add_argument("--yes",action="store_true")
+    q=cmd("ip-unblock-all");q.add_argument("--yes",action="store_true")
+    cmd("ip-list")
+    q=cmd("guard-alert-set");q.add_argument("--to");q.add_argument("--host");q.add_argument("--port",type=int);q.add_argument("--user");q.add_argument("--password");q.add_argument("--from",dest="sender");q.add_argument("--disable",action="store_true");q.add_argument("--enable",action="store_true");q.add_argument("--yes",action="store_true")
+    cmd("guard-alert-test")
+    q=cmd("guard-daemon","action");q.add_argument("--yes",action="store_true")
+    q=cmd("guard-watch");q.add_argument("--loop",action="store_true");q.add_argument("--once",action="store_true");q.add_argument("--interval",type=int,default=15)
+    cmd("guard-status")
+    q=cmd("guard-auto","action");q.add_argument("--yes",action="store_true")
+    q=cmd("guard-harden","domain","action");q.add_argument("--yes",action="store_true")
+    q=cmd("guard-quarantine");q.add_argument("domain",nargs="?")
     cmd("register","domain","path","owner")
     cmd("unregister","domain").add_argument("--yes",action="store_true")
     cmd("draft-vhost","domain")
@@ -927,6 +1031,41 @@ def main():
         c=a.cmd
         if c=="adopt": v=m.adopt()
         elif c in ("sites","backups","events"):v=m.rows(c)
+        elif c=="security-scan":
+            if a.fix and not a.yes:raise BMError("Cần --yes khi dùng --fix.")
+            v=sec.security_scan(m,a.domain,fix=a.fix,notify=True) if a.domain else sec.security_scan_all(m,fix=a.fix,notify=True)
+        elif c=="security-baseline":v=sec.security_baseline(m,a.domain)
+        elif c=="security-honeypot":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sec.honeypot_set(m,a.domain,a.action)
+        elif c=="ip-block":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sec.ip_block(m,a.ip,a.reason,a.minutes)
+        elif c=="ip-unblock":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sec.ip_unblock(m,a.ip)
+        elif c=="ip-unblock-all":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sec.ip_unblock_all(m)
+        elif c=="ip-list":v=sec.ip_list(m)
+        elif c=="guard-alert-set":
+            if not a.yes:raise BMError("Cần --yes.")
+            v=sec.alert_set(m,to=a.to,host=a.host,port=a.port,user=a.user,password=a.password,sender=a.sender,
+                            enabled=(False if a.disable else (True if a.enable else None)))
+        elif c=="guard-alert-test":v=sec.alert_test(m)
+        elif c=="guard-daemon":
+            if a.action in ("on","off") and not a.yes:raise BMError("Cần --yes.")
+            v=sec.daemon_set(m,a.action)
+        elif c=="guard-watch":v=sec.guard_watch(m,loop=a.loop,once=a.once,interval=a.interval)
+        elif c=="guard-status":v=sec.guard_status(m)
+        elif c=="guard-auto":
+            if not a.yes:raise BMError("Cần --yes.")
+            if a.action not in ("on","off"):raise BMError("Hành động phải là on/off.")
+            v=sec.guard_auto_set(m,a.action=="on")
+        elif c=="guard-harden":
+            if a.action in ("on","off") and not a.yes:raise BMError("Cần --yes.")
+            v=sec.harden_set(m,a.domain,a.action)
+        elif c=="guard-quarantine":v=sec.quarantine_list(m,a.domain)
         elif c=="register":v=m.register(a.domain,a.path,a.owner)
         elif c=="unregister":
             if not a.yes:raise BMError("Cần --yes (chỉ bỏ đăng ký).")

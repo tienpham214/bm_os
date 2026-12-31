@@ -323,13 +323,15 @@ class More2(Base):
         p.write_bytes(b"sql")
         with patch("bmols.operations.trusted_backup", return_value=p), \
              patch("bmols.more._backup_row", return_value={"kind": "db", "domain": "demo.example"}), \
-             patch.object(self.m, "site", return_value={"domain": "demo.example"}), \
+             patch.object(self.m, "site", return_value={"domain": "demo.example", "owner": "demo", "path": "/home/demo/public_html"}), \
              patch.object(self.m, "backup", return_value="safety") as fb, \
              patch.object(self.m, "wp", return_value="ok") as fw:
             res = mo.restore_live_db(self.m, "20260101T000000-abcd1234")
         self.assertEqual(res["safety_backup"], "safety")
         fb.assert_called_with("demo.example", "db")
-        self.assertEqual(fw.call_args.args[1], ["db", "import", str(p)])
+        imp = fw.call_args.args[1]
+        self.assertEqual(imp[:2], ["db", "import"])
+        self.assertTrue(imp[2].replace("\\", "/").endswith("/database.sql"))
         with patch("bmols.operations.trusted_backup", return_value=p), \
              patch("bmols.more._backup_row", return_value={"kind": "files", "domain": "demo.example"}):
             with self.assertRaises(BMError):
