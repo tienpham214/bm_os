@@ -640,6 +640,8 @@ def _scope_files(docroot):
         if p.is_symlink() or not p.is_file():
             continue
         if p.suffix.lower() in (".php", ".phtml", ".phar") or p.name in (".htaccess",):
+            if _is_honeypot(p):
+                continue
             out_files[p.name] = p
     wc = docroot / "wp-content"
     for rel_root in ("wp-content", "wp-content/mu-plugins", "wp-content/uploads"):
@@ -757,10 +759,16 @@ def _core_integrity(m, d):
         rc, txt = _wp_raw(m, d, ["core", "verify-checksums"])
     except BMError as e:
         return {"checked": False, "bad": [], "message": str(e)[:200]}
+    docroot = Path(m.site(d)["path"])
     bad = []
     for line in txt.splitlines():
         if any(x in line for x in CORE_VERIFY_BAD):
-            bad.append(line.strip()[:300])
+            sq = line.strip()[:300]
+            if "File should not exist:" in sq:
+                rel = sq.split("File should not exist:", 1)[1].strip()
+                if rel in HONEYPOT_FILES and _is_honeypot(docroot / rel):
+                    continue
+            bad.append(sq)
     if rc != 0 and not bad:
         bad.append((txt.strip() or "checksum lỗi").splitlines()[-1][:300])
     return {"checked": True, "bad": bad, "message": "ổn" if not bad else str(len(bad)) + " sai khác"}
@@ -1283,6 +1291,9 @@ def harden_set(m, d, action):
     from . import server as sv
     body = GUARD_HTACCESS.strip("\n") if action == "on" else None
     changed = sv._htaccess_set(m, d, "GUARD", body)
+    if changed:
+        from . import more as mo
+        mo._reload_ols()
     with m.lock():
         st = _settings(m)
         st["hardening"][d] = action == "on"

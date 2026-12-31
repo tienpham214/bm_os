@@ -102,6 +102,18 @@ class ScanTests(SecurityBase):
         self.assertEqual(res["critical"], [])
         self.assertEqual(res["warnings"], [])
 
+    def test_honeypot_files_not_in_baseline_or_scan(self):
+        doc = self.make_site()
+        home = doc.parent / "home"
+        home.mkdir(exist_ok=True)
+        with self.root(), patch.object(sec, "_honeypot_log", return_value=(home / "hits.log", home)):
+            sec.honeypot_set(self.m, "demo.example", "on")
+            sec.security_baseline(self.m, "demo.example")
+        with self.root(), patch.object(sec, "_core_integrity", return_value={"checked": True, "bad": [], "message": "ok"}):
+            res = sec.security_scan(self.m, "demo.example", fix=False, notify=False)
+        self.assertEqual(res["status"], "clean")
+        self.assertEqual(res["warnings"], [])
+
 
 class HoneypotTests(SecurityBase):
     def test_honeypot_install_remove(self):
@@ -220,8 +232,10 @@ class AccessLogTests(SecurityBase):
 class HardenAndCliTests(SecurityBase):
     def test_harden_calls_htaccess(self):
         doc = self.make_site()
-        with self.root(), patch.object(sv, "_htaccess_set", return_value=True) as f:
+        with self.root(), patch.object(sv, "_htaccess_set", return_value=True) as f, \
+             patch("bmols.more._reload_ols") as reload:
             res = sec.harden_set(self.m, "demo.example", "on")
+        self.assertTrue(reload.called)
         self.assertTrue(res["guard_htaccess"])
         body = f.call_args.args[3]
         self.assertIn("wp-content/uploads", body)
