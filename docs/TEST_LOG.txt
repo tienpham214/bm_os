@@ -68,3 +68,21 @@ Live server 195.181.243.247 rc.15:
   - ip-block/ip-list/ip-unblock via nftables inet bm_guard: OK
   - systemd bm-ols-guard active; synthetic webshell quarantined in ~15-20s; site HTTP 200 restored
   - alert email via local SMTP debug server: subject/body verified; Gmail send not tested (no app password)
+
+
+rc.16 (31/12/2026):
+- Simulation tests: 118/118 PASS (tests/test_siteops_sim.py 25 + test_security_sim 19 + test_menu_sim + test_cli_sim + test_more_sim + test_server_sim); not run on this Windows host: test_core (needs Linux pwd/fcntl).
+- Live rc.16 on 195.181.243.247:
+  - hsts on/off: strict-transport-security header present/removed
+  - badbot: SemrushBot 403, normal UA 200; aicrawler: GPTBot 403, normal 200
+  - direct-ip-block: Host=server IP 404, Host=domain 200
+  - site-lock: on 503, off 200
+  - site-log-query: matched request with bmtest=zzz123
+  - site-source-size demo: 131.1 MB, 4136 files
+  - site-cron-add/list/remove: /etc/cron.d/bm-ols-site-demo_bmols_test created and removed
+  - db-user-password: temp MariaDB user altered, login with new password OK, temp user dropped
+  - temp static site: create 200 -> trash (vhost removed, 404) -> trash-list -> restore (200) -> source-clear -> trash -> purge -> removed; temp user deleted
+  - telegram: mock HTTP received POST /bot<token>/sendMessage with chat_id/text; config reset to disabled
+  - ssh login alert: guard-ssh-alert on; guard-watch --once detected real root SSH login, event guard-ssh-login; email attempt failed (no Gmail App Password)
+  - expiry-check --domain example.com: RDAP expiry found (224 days); expiry-schedule on created /etc/cron.d/bm-ols-expiry
+  - final: demo HTTP 200, security-scan demo clean, sites=[demo.bmols.test], trash empty, bm-ols 2.0.0-rc.16

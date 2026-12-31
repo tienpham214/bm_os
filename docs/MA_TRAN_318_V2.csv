@@ -44,7 +44,7 @@
 43,Quản lý Domain,Thay đổi username,N - Chưa triển khai,,Chưa có triển khai độc lập.
 44,Quản lý Domain,Bật/Tắt đăng nhập username riêng domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
 45,Quản lý Domain,Khởi tạo subfolder website,N - Chưa triển khai,,Chưa có triển khai độc lập.
-46,Quản lý Domain,Mở/Khóa Domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+46,Quản lý Domain,Mở/Khóa Domain,L - Kiểm thử cục bộ,site-lock DOMAIN on|off --yes,"Live rc.16: bật trả HTTP 503, tắt trả 200; ghi block LOCK trong .htaccess + reload OLS."
 47,Quản lý Domain,Kiểm tra hoạt động các website,A - Adapter chưa kiểm thử tích hợp,site-check-all,Kiểm tra HTTP tuần tự các site đã đăng ký; kiểm thử mock.
 48,Quản lý SSL,Thiết lập Cloudflare API DNS,N - Chưa triển khai,,Chưa có triển khai độc lập.
 49,Quản lý SSL,Xóa thiết lập Cloudflare API DNS,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -64,7 +64,7 @@
 63,Quản lý Database,Danh sách database,A - Adapter chưa kiểm thử tích hợp,database CLIENT list,MariaDB client.
 64,Quản lý Database,Thông tin tài khoản database,A - Adapter chưa kiểm thử tích hợp,db-users,"SELECT user,host FROM mysql.user; kiểm thử mock."
 65,Quản lý Database,Xem dung lượng database,A - Adapter chưa kiểm thử tích hợp,database CLIENT sizes,MariaDB query.
-66,Quản lý Database,Thay đổi password database,N - Chưa triển khai,,Chưa có triển khai độc lập.
+66,Quản lý Database,Thay đổi password database,L - Kiểm thử cục bộ,db-user-password USER HOST --password ... --yes,"Live rc.16: tạo user thử, đổi mật khẩu bằng ALTER USER, đăng nhập MariaDB bằng mật khẩu mới thành công, xóa user thử."
 67,Quản lý Database,Kết nối database với Source,A - Adapter chưa kiểm thử tích hợp,wp-db-connect DOMAIN --db ... --user ... --password ... --yes,WP-CLI config set DB_*; kiểm thử mock.
 68,Quản lý Database,Tối ưu database ALL,A - Adapter chưa kiểm thử tích hợp,db-optimize-all,WP-CLI db optimize cho mọi site WordPress; kiểm thử mock.
 69,Quản lý Database,T.Lập Auto tối ưu Database,A - Adapter chưa kiểm thử tích hợp,db-optimize-schedule on|off --hour H --minute M,Ghi /etc/cron.d/bm-ols-db-optimize; kiểm thử validation.
@@ -108,7 +108,7 @@
 107,Quản lý Service Application,Reboot Service Application,A - Adapter chưa kiểm thử tích hợp,service lsws|mariadb start|stop|restart --yes,Allowlist chỉ 2 service; chưa integration.
 108,Quản lý Service Application,Khởi động lại VPS/Server,N - Chưa triển khai,,Chưa có triển khai độc lập.
 109,Quản lý Service Application,Kiểm tra phiên bản service,L - Kiểm thử cục bộ,status,"Thăm dò phiên bản, không có binary mục tiêu trong lab."
-110,Quản lý Service Application,Thiết lập cảnh báo service ngừng hoạt động,N - Chưa triển khai,,Chưa có triển khai độc lập.
+110,Quản lý Service Application,Thiết lập cảnh báo service ngừng hoạt động,L - Kiểm thử cục bộ,guard-watch (service_watch),"Theo dõi lsws/mariadb trong guard-watch; unit test bật/tắt/down/recover; live tick ghi nhận active, chưa dừng dịch vụ thật."
 111,Quản lý Mở/Khóa IP,Quản lý Mở/Khóa IP,P - Một phần / thay thế,"menu 52 / ip-block, ip-unblock, ip-list",Quản lý chặn/mở IP bằng nftables (bảng inet bm_guard); đã test live server rc.15. Chưa có giao diện web/CSF.
 112,Quản lý Mở/Khóa IP,Khoá ip,L - Kiểm thử cục bộ,ip-block IP --minutes N --reason ... --yes,"Đã test live server rc.15: thêm IP vào set nftables, lưu hạn chờ trong state root-only."
 113,Quản lý Mở/Khóa IP,Mở khoá ip,L - Kiểm thử cục bộ,ip-unblock IP --yes,Đã test live server rc.15: xóa IP khỏi set nftables.
@@ -137,7 +137,7 @@
 136,Cấu hình Webserver,Cấu hình Maria Database,N - Chưa triển khai,,Chưa có triển khai độc lập.
 137,Cấu hình Webserver,Cấu hình .htaccess,N - Chưa triển khai,,Chưa có triển khai độc lập.
 138,Cấu hình Webserver,Cấu hình PHP.ini,N - Chưa triển khai,,Chưa có triển khai độc lập.
-139,Cấu hình Webserver,Cấu hình Cron JOB,N - Chưa triển khai,,Chưa có triển khai độc lập.
+139,Cấu hình Webserver,Cấu hình Cron JOB,L - Kiểm thử cục bộ,site-cron-add/list/remove,"Live rc.16: thêm cron vào /etc/cron.d/bm-ols-site-<domain>, liệt kê, xóa; validate lịch 5 trường và lệnh 1 dòng."
 140,Cấu hình Webserver,Cấu hình Redis/Valkey/KeyDB,N - Chưa triển khai,,Chưa có triển khai độc lập.
 141,Cấu hình Webserver,Cấu hình Memcached,N - Chưa triển khai,,Chưa có triển khai độc lập.
 142,Cấu hình Webserver,Cấu hình Fail2ban,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -172,7 +172,7 @@
 171,Quản lý Logs,Xoá log,A - Adapter chưa kiểm thử tích hợp,log-clear WHICH --yes / site-log-clear DOMAIN KIND --yes,Truncate log OLS hoặc log site; kiểm thử logic.
 172,Duplicate nhân bản website,Duplicate nhân bản website,N - Chưa triển khai,,Chưa có triển khai độc lập.
 173,Quản lý mã nguồn,Quản lý mã nguồn,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
-174,Quản lý mã nguồn,Kiểm tra dung lượng mã nguồn website,N - Chưa triển khai,,Chưa có triển khai độc lập.
+174,Quản lý mã nguồn,Kiểm tra dung lượng mã nguồn website,L - Kiểm thử cục bộ,site-source-size DOMAIN,Live rc.16: đo demo 131.1 MB / 4136 file / 579 thư mục.
 175,Phân quyền,Phân quyền,A - Adapter chưa kiểm thử tích hợp,site-fix-perms DOMAIN --yes,chown/chmod docroot theo owner; kiểm thử cục bộ.
 176,Quản lý Cache,Quản lý Cache,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
 177,Quản lý Cache,Kích hoạt LScache WP,A - Adapter chưa kiểm thử tích hợp,wp DOMAIN lscache-on,Plugin phải đã có; chưa integration.
@@ -203,8 +203,8 @@
 202,Bảo mật,On/Off chống DDOS 404,N - Chưa triển khai,,Chưa có triển khai độc lập.
 203,Bảo mật,On/Off chống DDOS tìm kiếm,N - Chưa triển khai,,Chưa có triển khai độc lập.
 204,Bảo mật,On/Off chống HTTP 403 website ALL,N - Chưa triển khai,,Chưa có triển khai độc lập.
-205,Bảo mật,On/Off chống bad bot,N - Chưa triển khai,,Chưa có triển khai độc lập.
-206,Bảo mật,On/Off chặn BOT AI Crawlers,N - Chưa triển khai,,Chưa có triển khai độc lập.
+205,Bảo mật,On/Off chống bad bot,L - Kiểm thử cục bộ,badbot DOMAIN on|off --yes,"Live rc.16: SemrushBot bị 403, User-Agent thường 200; tắt trả bình thường."
+206,Bảo mật,On/Off chặn BOT AI Crawlers,L - Kiểm thử cục bộ,aicrawler DOMAIN on|off --yes,"Live rc.16: GPTBot bị 403, User-Agent thường 200; tắt trả bình thường."
 207,Bảo mật,On/Off Bẫy ruồi Honeypot,L - Kiểm thử cục bộ,security-honeypot DOMAIN on|off --yes,"Tạo file mồi PHP ghi log vào home riêng; đã test live server rc.15 (HTTP 404, log ghi nhận). IP công cộng tự chặn, IP nội bộ bỏ qua."
 208,Bảo mật,On/Off 2FA WordPress WP-Admin,N - Chưa triển khai,,Chưa có triển khai độc lập.
 209,Bảo mật,Xem lại tài khoản 2FA,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -216,10 +216,10 @@
 215,Bảo mật,Thêm domain bypass Hotlinking,A - Adapter chưa kiểm thử tích hợp,hotlink-bypass DOMAIN ALIAS --yes,Thêm domain bypass vào block hotlink; kiểm thử cục bộ.
 216,Bảo mật,"Quét bảo mật, virus website (Yara)",L - Kiểm thử cục bộ,security-scan [DOMAIN] [--fix --yes],Quét chữ ký webshell/mã độc + checksum WordPress core + baseline; đã test live rc.15 (phát hiện và cách ly webshell thử). Không phải YARA/ClamAV chuyên dụng.
 217,Bảo mật,Xóa phần mềm diệt virus (Yara),N - Chưa triển khai,,Chưa có triển khai độc lập.
-218,Bảo mật,Thiết lập telegram chat,N - Chưa triển khai,,Chưa có triển khai độc lập.
-219,Bảo mật,Thiết lập cảnh báo login SSH,N - Chưa triển khai,,Chưa có triển khai độc lập.
+218,Bảo mật,Thiết lập telegram chat,L - Kiểm thử cục bộ,guard-telegram-set/get/test,"Live rc.16: cấu hình token/chat ID (mask), gửi thử qua HTTP server nội bộ đúng URL /bot<token>/sendMessage và payload; chưa có bot token thật."
+219,Bảo mật,Thiết lập cảnh báo login SSH,L - Kiểm thử cục bộ,guard-ssh-alert on|off --yes; guard-watch,"Live rc.16: bật, guard-watch phát hiện đăng nhập SSH root thật từ IP quản trị, ghi guard-ssh-login; email cảnh báo lỗi do chưa có App Password."
 220,Bảo mật,Tiêu chuẩn bảo mật CIS,N - Chưa triển khai,,Chưa có triển khai độc lập.
-221,Bảo mật,On/Off Bảo Mật HSTS,N - Chưa triển khai,,Chưa có triển khai độc lập.
+221,Bảo mật,On/Off Bảo Mật HSTS,L - Kiểm thử cục bộ,hsts DOMAIN on|off --yes,"Live rc.16: thêm extraHeaders Strict-Transport-Security vào context / của vhost OLS; curl thấy header, tắt thì mất."
 222,Bảo mật,Bảo mật,P - Một phần / thay thế,"menu 52 / security-*, guard-*","Nhóm bảo mật mới: quét, cách ly, honeypot, chặn IP, email cảnh báo, daemon systemd."
 223,Bảo mật,Kích hoạt CSF,N - Chưa triển khai,,Chưa có triển khai độc lập.
 224,Bảo mật,Huỷ kích hoạt CSF,N - Chưa triển khai,,Chưa có triển khai độc lập.
@@ -268,21 +268,21 @@
 267,Nhóm Group thảo luận,Nhóm Group thảo luận,N - Chưa triển khai,,Ngoài phạm vi quản trị BM; không tái tạo liên kết tác giả.
 268,Quản lý Ngôn ngữ (Language),Quản lý Ngôn ngữ (Language),P - Một phần / thay thế,menu,"Tiếng Việt chính, chưa đa ngôn ngữ."
 269,Tài liệu hướng dẫn,Tài liệu hướng dẫn,L - Kiểm thử cục bộ,README.md / docs,"Có tài liệu, QA và matrix."
-270,Add ons,Bật/Tắt kiểm tra thông báo hạn SSL,N - Chưa triển khai,,Chưa có triển khai độc lập.
-271,Add ons,Bật/Tắt kiểm tra thông báo hạn Domain,N - Chưa triển khai,,Chưa có triển khai độc lập.
+270,Add ons,Bật/Tắt kiểm tra thông báo hạn SSL,L - Kiểm thử cục bộ,expiry-check; expiry-schedule on|off --yes,Live rc.16: đọc hạn cert bằng openssl; lịch cron /etc/cron.d/bm-ols-expiry bật/tắt; chưa có cert thật sắp hạn để bắn cảnh báo.
+271,Add ons,Bật/Tắt kiểm tra thông báo hạn Domain,L - Kiểm thử cục bộ,expiry-check; expiry-schedule on|off --yes,Live rc.16: tra hạn tên miền qua RDAP (example.com còn 224 ngày); cron cảnh báo hằng ngày; .test được bỏ qua.
 272,Add ons,Bật/Tắt Tăng tốc Htaccess Cache,N - Chưa triển khai,,Chưa có triển khai độc lập.
 273,Add ons,Hiển thị IP Log Real bypass Cloudflare,N - Chưa triển khai,,Chưa có triển khai độc lập.
 274,Add ons,Thiết lập Proxy ngược (Reverse Proxy),N - Chưa triển khai,,Chưa có triển khai độc lập.
-275,Add ons,Chặn truy cập trực tiếp HTTP IP,N - Chưa triển khai,,Chưa có triển khai độc lập.
+275,Add ons,Chặn truy cập trực tiếp HTTP IP,L - Kiểm thử cục bộ,direct-ip-block DOMAIN on|off --yes,"Live rc.16: request Host=IP server trả 404 (không phục vụ site), Host=domain trả 200; quy tắc .htaccess áp dụng khi vhost nhận Host dạng IP."
 276,Add ons,Factory Reset LiteSpeed Webserver,N - Chưa triển khai,,Chưa có triển khai độc lập.
 277,Add ons,Factory Reset Htaccess website,N - Chưa triển khai,,Chưa có triển khai độc lập.
 278,Add ons,Add ons,P - Một phần / thay thế,menu / --help,Nhóm điều hướng/đặc tả; không đồng nghĩa mọi chức năng con đã có.
-279,Thùng Rác,Thùng Rác,N - Chưa triển khai,,Chưa có triển khai độc lập.
-280,Thùng Rác,Xem danh sách website trong thùng rác,N - Chưa triển khai,,Chưa có triển khai độc lập.
-281,Thùng Rác,Phục hồi website (Restore),N - Chưa triển khai,,Chưa có triển khai độc lập.
-282,Thùng Rác,Dọn sạch thùng rác ngay lập tức,N - Chưa triển khai,,Chưa có triển khai độc lập.
-283,Thùng Rác,Bật / Tắt tính năng Thùng rác ảo,N - Chưa triển khai,,Chưa có triển khai độc lập.
-284,Thùng Rác,Thay đổi số ngày lưu trữ tự động,N - Chưa triển khai,,Chưa có triển khai độc lập.
+279,Thùng Rác,Thùng Rác,L - Kiểm thử cục bộ,trash-list; trash-config,"Live rc.16: chuyển site thử vào thùng rác, liệt kê, phục hồi, dọn sạch; xem thêm 280-284."
+280,Thùng Rác,Xem danh sách website trong thùng rác,L - Kiểm thử cục bộ,trash-list,"Live rc.16: liệt kê đúng site thử trong thùng rác kèm trash ID, path, owner, thời gian."
+281,Thùng Rác,Phục hồi website (Restore),L - Kiểm thử cục bộ,trash-restore ID --yes,"Live rc.16: phục hồi site thử từ thùng rác, tạo lại vhost, HTTP 200 trở lại."
+282,Thùng Rác,Dọn sạch thùng rác ngay lập tức,L - Kiểm thử cục bộ,trash-purge [ID] --yes,"Live rc.16: xóa vĩnh viễn site thử trong thùng rác, thư mục trash và danh sách trống; tự dọn theo số ngày khi guard-watch chạy."
+283,Thùng Rác,Bật / Tắt tính năng Thùng rác ảo,L - Kiểm thử cục bộ,trash-config on|off|status --yes,"Live rc.16: bật/tắt thùng rác ảo trong siteops.json; khi tắt, trash-site từ chối và hướng dẫn xóa vĩnh viễn."
+284,Thùng Rác,Thay đổi số ngày lưu trữ tự động,L - Kiểm thử cục bộ,trash-config on --days N --yes,"Live rc.16: đặt số ngày lưu (1-3650), tự thanh lý mục quá hạn khi trash-list/guard-watch chạy."
 285,Mở Terminal / Dòng lệnh CLI,Mở Terminal / Dòng lệnh CLI,P - Một phần / thay thế,SSH,"Dùng phiên SSH hiện tại, không mở shell từ panel."
 286,Phân khu User (wptt-user),Quản lý Database,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
 287,Phân khu User (wptt-user),Xóa toàn bộ dữ liệu Database (Wipe),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
@@ -307,13 +307,13 @@
 306,Phân khu User (wptt-user),Thiết lập Backup lưu trữ OneDrive,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
 307,Phân khu User (wptt-user),Cài mới WordPress trắng,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
 308,Phân khu User (wptt-user),Preload Cache,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
-309,Phân khu User (wptt-user),Quản lý Logs,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
-310,Phân khu User (wptt-user),Xem Access Log Website (Nhật ký truy cập),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
-311,Phân khu User (wptt-user),Xem realtime Access Log Website (Nhật ký truy cập),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
-312,Phân khu User (wptt-user),Quản lý Mã nguồn,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
-313,Phân khu User (wptt-user),Kiểm tra dung lượng mã nguồn Website,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
-314,Phân khu User (wptt-user),Xóa mã nguồn Website (Xóa sạch thư mục html),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+309,Phân khu User (wptt-user),Quản lý Logs,P - Một phần / thay thế,site-log; site-log-query; site-log-clear; site-log-follow,Admin đã có xem/tìm/xóa/tail log; chưa có self-service theo user (286-318).
+310,Phân khu User (wptt-user),Xem Access Log Website (Nhật ký truy cập),P - Một phần / thay thế,site-log / site-log-query,Live rc.16: site-log-query lọc đúng dòng access log theo từ khóa; chưa có self-service user.
+311,Phân khu User (wptt-user),Xem realtime Access Log Website (Nhật ký truy cập),P - Một phần / thay thế,site-log-follow DOMAIN access,Đã có tail -f admin; chưa self-service user.
+312,Phân khu User (wptt-user),Quản lý Mã nguồn,P - Một phần / thay thế,site-source-size; site-source-clear,Admin đã có xem dung lượng và xóa mã nguồn; chưa self-service user.
+313,Phân khu User (wptt-user),Kiểm tra dung lượng mã nguồn Website,P - Một phần / thay thế,site-source-size DOMAIN,Admin đo dung lượng mã nguồn; chưa self-service user.
+314,Phân khu User (wptt-user),Xóa mã nguồn Website (Xóa sạch thư mục html),P - Một phần / thay thế,site-source-clear DOMAIN --yes,"Live rc.16: xóa sạch file trong docroot site thử, giữ thư mục và DB; chưa self-service user."
 315,Phân khu User (wptt-user),Quản lý Cache,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
 316,Phân khu User (wptt-user),Xóa Cache website WordPress,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
 317,Phân khu User (wptt-user),Xoá Cache OPCACHE PHP,N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
-318,Phân khu User (wptt-user),Cấu hình Crontab (Hẹn giờ),N - Chưa triển khai,,Chưa có phân quyền self-service theo từng user; không tính chức năng admin tương ứng.
+318,Phân khu User (wptt-user),Cấu hình Crontab (Hẹn giờ),P - Một phần / thay thế,site-cron-add/list/remove,Admin có quản lý cron website; chưa có self-service crontab cho user.

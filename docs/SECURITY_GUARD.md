@@ -1,6 +1,6 @@
 # BM-OLS GUARD — Bảo mật, diệt virus/webshell và chặn tấn công
 
-Áp dụng từ bản **2.0.0-rc.15** (menu chính mục **52**; lệnh `security-*`, `ip-*`, `guard-*`).
+Áp dụng từ bản **2.0.0-rc.15**, mở rộng ở **2.0.0-rc.16** (menu chính mục **52**, mục **53**; lệnh `security-*`, `ip-*`, `guard-*`, `hsts`, `badbot`, `aicrawler`, `direct-ip-block`, `site-lock`, `trash-*`, `site-cron-*`, `site-source-*`, `site-log-query`, `db-user-password`, `expiry-*`).
 
 ## 1. Đối chiếu WPTangToc OLS và ma trận 318 chức năng
 
@@ -13,24 +13,26 @@ chuyển toàn bộ VPS; cấu hình/khôi phục php.ini; đổi mật khẩu S
 quản lý logs; thông tin server.
 
 Bản đồ 318 chức năng (file `docs/MA_TRAN_318_V2.csv`) rộng hơn trang hướng dẫn và là tham chiếu chính.
-Tính đến rc.15:
+Tính đến rc.16:
 
 | Phân loại | Số mục |
 |---|---:|
-| Chưa triển khai (N) | 168 |
+| Chưa triển khai (N) | 142 |
 | Có adapter, chưa kiểm thử tích hợp (A) | 86 |
-| Một phần / thay thế (P) | 43 |
-| Kiểm thử cục bộ (L) — một số đã test live server | 21 |
+| Một phần / thay thế (P) | 50 |
+| Kiểm thử cục bộ (L) — một số đã test live server | 40 |
 | Tổng | 318 |
 
 **Kết luận trung thực:** BM-OLS **chưa đủ 318 chức năng**. Nhóm bảo mật mới bổ sung một phần lớn các mục
 bảo mật quan trọng, nhưng còn nhiều nhóm chưa có hoặc chỉ có một phần:
 
 - Chưa có: PhpMyAdmin, File Manager web, WebGuiAdmin, CSF, ModSecurity/WAF, tường lửa 8G, chặn quốc gia,
-  chống DDoS 404/tìm kiếm, bad bot/AI crawler, 2FA WordPress, YARA/ClamAV chuyên dụng, Telegram alert,
-  cảnh báo login SSH, HSTS, Redis/Valkey/KeyDB/Memcached, đổi phiên bản PHP theo domain, quản lý SSH
-  (đổi port/password/timeout), cập nhật MariaDB/WP-CLI, thùng rác website, user self-service (286–318),
-  preload cache, chuyển toàn bộ VPS, thiết lập Google Drive/OneDrive/S3 bằng wizard.
+  chống DDoS 404/tìm kiếm, 2FA WordPress, YARA/ClamAV chuyên dụng, Redis/Valkey/KeyDB/Memcached,
+  đổi phiên bản PHP theo domain, quản lý SSH (đổi port/password/timeout), cập nhật MariaDB/WP-CLI,
+  user self-service (286–318), preload cache, chuyển toàn bộ VPS, thiết lập Google Drive/OneDrive/S3 bằng wizard.
+- Đã bổ sung rc.16: HSTS, chặn bad bot/AI crawler, chặn truy cập IP trực tiếp, khóa website 503,
+  thùng rác website, cron website, đo/xóa mã nguồn, tìm log, đổi mật khẩu user DB, cảnh báo Telegram,
+  cảnh báo đăng nhập SSH, cảnh báo hết hạn SSL/tên miền và cảnh báo dịch vụ ngừng (chưa có bot token/Gmail App Password thật).
 - Đã có một phần: backup/schedule/rclone (CLI thủ công), SSL (Let's Encrypt webroot, cần domain thật),
   logs, IP block (nftables, chưa có Web UI), chống brute force (đọc access log, chưa phải WAF),
   khóa website (chỉ .htaccess uploads/sensitive + quyền file).
@@ -88,7 +90,7 @@ bảo mật quan trọng, nhưng còn nhiều nhóm chưa có hoặc chỉ có m
   PHP trong `wp-content/uploads` bị coi là nguy hiểm (trừ `index.php`), kể cả file hợp lệ người dùng tự đặt.
 - Không có chặn ở tầng WAF/ModSecurity hay chặn theo quốc gia; chỉ chặn IP ở nftables và probe qua access log.
 - Process PHP bị dừng khi cách ly mã độc sẽ làm gián đoạn request đang chạy; OLS tự tạo lại.
-- Chưa có 2FA WordPress, chưa có giám sát SSH login, chưa có gửi Telegram.
+- Chưa có 2FA WordPress. Cảnh báo SSH, Telegram và hết hạn đã có từ rc.16 nhưng cần cấu hình thật (Gmail App Password, bot token Telegram) mới gửi ra ngoài; chưa test gửi tới Telegram/Gmail thật.
 - Email thật tới Gmail **cần mật khẩu ứng dụng Google** (App Password). Cấu hình hiện tại đã điền
   `to/user/from = viettienpham.90@gmail.com`, `host = smtp.gmail.com`, `port = 587`, nhưng `password` đang trống.
   Khi chưa có mật khẩu, mọi lần gửi cảnh báo sẽ ghi sự kiện `guard-alert-fail` trong lịch sử; web vẫn được xử lý.
@@ -102,7 +104,7 @@ sudo bm-ols guard-alert-set --password 'APP_PASSWORD' --yes
 sudo bm-ols guard-alert-test
 ```
 
-## 4. Kết quả kiểm thử thực tế trên server 195.181.243.247 (rc.15)
+## 4. Kết quả kiểm thử thực tế trên server 195.181.243.247 (rc.15–rc.16)
 
 Môi trường: AlmaLinux 9.5, OLS 1.9.6, PHP 8.3.38, WordPress 7.2 tại `demo.bmols.test`, nftables hoạt động,
 systemd hoạt động.
@@ -134,3 +136,26 @@ sudo bm-ols ip-block 1.2.3.4 --minutes 1440 --reason "tấn công" --yes
 sudo bm-ols ip-unblock 1.2.3.4 --yes
 sudo bm-ols guard-alert-test
 ```
+
+## 6. Bổ sung rc.16
+
+- **Bảo mật website (menu 52 mục 17–26 / CLI):** `hsts DOMAIN on|off`, `badbot DOMAIN on|off`,
+  `aicrawler DOMAIN on|off`, `direct-ip-block DOMAIN on|off`, `site-lock DOMAIN on|off`.
+  HSTS ghi `extraHeaders` trong `context /` của vhost OLS; các mục còn lại ghi block `.htaccess` và tự reload OLS.
+  `site-lock` trả HTTP 503 cho mọi request (bảo trì). `direct-ip-block` chặn Host dạng IP ở tầng vhost;
+  với vhost mặc định của OLS, request Host=IP vốn đã nhận 404 và không phục vụ site.
+- **Thùng rác website (menu 53 mục 01–05):** `trash-list`, `trash-site DOMAIN --yes`,
+  `trash-restore ID --yes`, `trash-purge [ID] --yes`, `trash-config on|off|status --days N --yes`.
+  Chuyển docroot vào `/var/lib/bm-ols/trash/<id>/`, gỡ vhost OLS, giữ database; phục hồi tạo lại vhost.
+  Tự dọn mục quá hạn khi `trash-list` hoặc `guard-watch` chạy. Tắt thùng rác thì `trash-site` từ chối.
+- **Cron website (menu 53 mục 06–08):** `site-cron-add/list/remove`; ghi `/etc/cron.d/bm-ols-site-<domain>`
+  (user cột owner của site), validate lịch 5 trường và lệnh 1 dòng; xóa file khi hết job.
+- **Mã nguồn & log (menu 53 mục 09–11):** `site-source-size`, `site-source-clear DOMAIN --yes`
+  (xóa sạch file trong docroot, giữ thư mục + DB), `site-log-query DOMAIN --query ... --kind access|error`.
+- **Database (menu 53 mục 12):** `db-user-password USER HOST --password ... --yes` chạy ALTER USER + FLUSH PRIVILEGES.
+- **Cảnh báo mở rộng:** `guard-telegram-set/get/test` (token được mask; gửi chung với email trong `send_alert`),
+  `guard-ssh-alert on|off` (guard-watch đọc journalctl sshd, cảnh báo mỗi đăng nhập SSH thành công, rate-limit 1 giờ/user+IP),
+  `expiry-check [--domain ...]` (openssl cho cert Let's Encrypt, RDAP cho tên miền), `expiry-schedule on|off`
+  tạo `/etc/cron.d/bm-ols-expiry` chạy 08:30 hằng ngày; `service_watch` kiểm tra lsws/mariadb mỗi vòng guard-watch.
+- **Kiểm thử live rc.16:** xem docs/QA_REPORT.md mục rc.16 và docs/TEST_LOG.txt.
+  Chưa có bot token Telegram thật, chưa có Gmail App Password, nên cảnh báo thực tế mới dừng ở mức ghi sự kiện/lỗi gửi email.

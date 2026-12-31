@@ -60,3 +60,19 @@ Mỗi dòng trong CSV có ID, nhóm, nhãn, trạng thái, lệnh và giới h�
 - Kiểm thử live rc.15 trên server (chi tiết trong docs/SECURITY_GUARD.md): baseline + quét 1685 file PHP sạch; sửa dương tính giả file core `wp-includes/Text/Diff/Engine/shell.php`; honeypot ghi log HTTP 404; hardening chặn PHP uploads 403 sau khi reload OLS; chặn/mở IP trong nftables; daemon tự phát hiện webshell thử, cách ly trong ~15–20 giây, dừng lsphp, site trở lại HTTP 200; email cảnh báo gửi thành công qua SMTP debug nội bộ, nội dung đúng. Chưa gửi thật tới Gmail vì thiếu App Password.
 - Ma trận 318 mục: 168 chưa triển khai, 86 adapter chưa kiểm thử tích hợp, 43 một phần, 21 kiểm thử cục bộ. BM-OLS vẫn **chưa đủ 318 chức năng**; danh sách nhóm còn thiếu nằm trong docs/SECURITY_GUARD.md mục 1.
 - Giới hạn còn lại: chưa có YARA/ClamAV, 2FA WordPress, WAF/ModSecurity/CSF, chặn quốc gia, Telegram, PhpMyAdmin/File Manager/WebGuiAdmin, Redis/Memcached, user self-service 286–318, Cloud/OneDrive/S3 wizard; 86 adapter cần test tích hợp; email Gmail cần mật khẩu ứng dụng do người dùng tự nhập.
+
+## Cập nhật 2.0.0-rc.16 (31/12/2026)
+- Thêm module `bmols/siteops.py` và menu chính 53 (Website: thùng rác, cron, mã nguồn, log), mở rộng menu 52 mục 17–26:
+  HSTS, chặn bad bot, chặn AI crawlers, chặn truy cập IP trực tiếp, khóa website (bảo trì 503), Telegram cảnh báo,
+  cảnh báo đăng nhập SSH, kiểm tra và lịch cảnh báo hết hạn SSL/tên miền; thùng rác website (xem/chuyển vào/phục hồi/dọn/cấu hình ngày),
+  cron job website (thêm/list/xóa), đo và xóa mã nguồn, tìm trong access/error log, đổi mật khẩu user database.
+- Thêm cảnh báo dịch vụ lsws/mariadb ngừng hoạt động trong `guard-watch`; tích hợp Telegram vào `send_alert` (gửi song song email nếu bật).
+- Kiểm thử mô phỏng: **118/118 test PASS** (tests/test_siteops_sim.py 25 test mới + 93 test cũ; test_core cần Linux).
+- Kiểm thử live rc.16 trên server 195.181.243.247 (chi tiết trong docs/SECURITY_GUARD.md mục 4):
+  HSTS header bật/tắt đúng; bad bot SemrushBot 403 / UA thường 200; GPTBot 403; direct-IP Host trả 404 (không phục vụ site) / domain 200;
+  khóa website 503 / mở 200; site-log-query lọc đúng dòng; site-source-size đo 131.1 MB; cron thêm/list/xóa đúng file `/etc/cron.d`;
+  đổi mật khẩu user DB thử và đăng nhập lại thành công; tạo site tĩnh thử → chuyển vào thùng rác → phục hồi HTTP 200 → xóa mã nguồn → trùng rác + dọn sạch;
+  Telegram gửi thử tới HTTP mock đúng URL/payload; bật cảnh báo SSH, `guard-watch --once` phát hiện đăng nhập SSH root thật và ghi sự kiện;
+  `expiry-check --domain example.com` trả hạn qua RDAP (224 ngày); tạo cron `/etc/cron.d/bm-ols-expiry`; email thật vẫn chưa gửi được do thiếu Gmail App Password.
+- Ma trận 318 mục: 142 chưa triển khai, 86 adapter chưa kiểm thử tích hợp, 50 một phần, 40 kiểm thử cục bộ. BM-OLS vẫn **chưa đủ 318 chức năng**.
+- Giới hạn mới: chưa có self-service user (286–318); chưa có bot token Telegram thật; chưa có Gmail App Password; lịch sử SSH/email cần cấu hình thật; direct-IP block dựa trên .htaccess/vhost (mặc định OLS đã trả 404 cho Host IP không khớp vhost).

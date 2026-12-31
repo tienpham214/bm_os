@@ -1,8 +1,9 @@
 # BM-OLS Manager Pro V2.0 · Independent Edition
-**2.0.0-rc.15 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
+**2.0.0-rc.16 — bản thử nghiệm quản lý độc lập, không phải bản production đầy đủ.**
 - Website mới có home theo tên miền: `/home/<domain>/public_html`; mỗi website dùng Linux user riêng, home `711`, `wp-config.php` `600`, database/user MariaDB riêng.
 - Mục 51 / lệnh `site-quota DOMAIN --set 500M --yes`: giới hạn dung lượng website bằng user quota của hệ điều hành (cần filesystem bật user quota).
 - Mục 52 / nhóm lệnh `security-*`, `ip-*`, `guard-*`: quét webshell/mã độc, cách ly file, sửa WordPress core, honeypot, chặn IP bằng nftables, email cảnh báo SMTP và giám sát nền systemd. Cấu hình email cần tài khoản SMTP + mật khẩu ứng dụng; xem docs/SECURITY_GUARD.md.
+- Mục 53 / nhóm lệnh `hsts`, `badbot`, `aicrawler`, `direct-ip-block`, `site-lock`, `trash-*`, `site-cron-*`, `site-source-*`, `site-log-query`, `db-user-password`, `guard-telegram-*`, `guard-ssh-alert`, `expiry-check`, `expiry-schedule`: HSTS, chặn bot/AI crawler/IP trực tiếp, khóa bảo trì 503, thùng rác website, cron job, quản lý mã nguồn, tìm log, đổi mật khẩu user DB, cảnh báo Telegram/SSH/hết hạn SSL–tên miền và cảnh báo dịch vụ ngừng. Đã test live một phần; xem docs/QA_REPORT.md mục rc.16.
 
 BM-OLS viết mới bằng Python 3.9+, SQLite, Rich, FastAPI và React/TypeScript theo mô hình UI component shadcn. Không nhúng Core/User/installer hay gọi máy chủ, API, GPG hoặc cơ chế cập nhật bên ngoài. Mã do TienPV viết lại; xem LICENSE và THIRD_PARTY_NOTICES.md. Tài liệu/ma trận RC1 chỉ dùng tham chiếu nghiệp vụ; không tuyên bố thay thế đủ 318 chức năng.
 

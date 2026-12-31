@@ -1,6 +1,7 @@
 A - Adapter chưa kiểm thử tích hợp: 86
-L - Kiểm thử cục bộ: 21
-N - Chưa triển khai: 168
-P - Một phần / thay thế: 43
+L - Kiểm thử cục bộ: 40
+N - Chưa triển khai: 142
+P - Một phần / thay thế: 50
 TOTAL: 318
-Cập nhật 2.0.0-rc.15: bổ sung menu 52 (security-scan, security-baseline, security-honeypot, ip-block/unblock/list/unblock-all, guard-alert-set/test, guard-daemon, guard-watch, guard-status, guard-auto, guard-harden, guard-quarantine). Đã test live một phần trên server 195.181.243.247; xem docs/SECURITY_GUARD.md. Chưa đủ 318 chức năng; còn 168 mục N và 86 mục A.
+Cập nhật 2.0.0-rc.15: bổ sung menu 52 (security-scan, security-baseline, security-honeypot, ip-block/unblock/list/unblock-all, guard-alert-set/test, guard-daemon, guard-watch, guard-status, guard-auto, guard-harden, guard-quarantine). Đã test live một phần trên server 195.181.243.247; xem docs/SECURITY_GUARD.md.
+Cập nhật 2.0.0-rc.16: bổ sung menu 53 và lệnh nền: hsts, badbot, aicrawler, direct-ip-block, site-lock, guard-telegram-set/get/test, guard-ssh-alert, expiry-check/schedule, site-log-query, site-source-size/clear, trash-list/site/restore/purge/config, site-cron-add/list/remove, db-user-password; service_watch trong guard-watch. Đã test live trên server 195.181.243.247 (xem docs/QA_REPORT.md mục rc.16). Chưa đủ 318 chức năng; còn 142 mục N và 86 mục A.
